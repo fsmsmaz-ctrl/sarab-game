@@ -112,7 +112,7 @@ async function boot() {
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.info.autoReset = false;
-  renderer.shadowMap.enabled = !(isIOS && Q === 0); // الآيفون في أخف جودة: بلا مرحلة ظلال renderer.shadowMap.type = Q === 0 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = !(isIOS && Q <= 1); // الآيفون: بلا ظلال في «منخفضة» و«متوسطة» (مرحلة ظلال تعيد رسم مباني الشارع مرة ثانية) — الآيفون في أخف جودة: بلا مرحلة ظلال renderer.shadowMap.type = Q === 0 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.35, 9000); // near plane: less depth flicker far away
 
@@ -559,6 +559,7 @@ async function boot() {
   // ترشيح حاد لكل الخامات: المنخفض منها كان يتلألأ على النوافذ والتفاصيل أثناء الحركة
   scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t && t.anisotropy < 8) { t.anisotropy = 8; if (t.image) t.needsUpdate = true; } });
 
+  if (isIOS) scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const t of [m.map, m.normalMap, m.roughnessMap, m.emissiveMap]) if (t && t.anisotropy > 4) t.anisotropy = 4; }); // ترشيح ٤× يكفي الآيفون (١٦× يضاعف قراءة الخامات على الأرض والواجهات)
   // warm up: compile every shader and upload every mesh now. Left to first sight, each one froze the game for up to a second.
   ui.showBuild('تجهيز الرسوميات'); await frame();
   sky.update(0, player.pos, true);
