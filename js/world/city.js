@@ -327,7 +327,7 @@ export function buildCityMeshes(city, facadeMat) {
   if (extras.domes.length) {
     const gold = new THREE.MeshStandardMaterial({ color: 0xd8b26a, metalness: 0.85, roughness: 0.28 });
     const white = new THREE.MeshStandardMaterial({ color: 0xf2eee6, roughness: 0.7 });
-    const green = new THREE.MeshStandardMaterial({ color: 0x2e7d6b, roughness: 0.35, metalness: 0.2 });
+    const green = new THREE.MeshStandardMaterial({ color: 0xe9dcc0, roughness: 0.4, metalness: 0.1 }); // قباب بيضاء رملية على الطراز العماني بدل الخضراء
     const parts = [];
     for (const d of extras.domes) {
       const drum = new THREE.Mesh(new THREE.CylinderGeometry(d.r * 0.92, d.r * 0.92, 4, 32), white);
@@ -337,13 +337,22 @@ export function buildCityMeshes(city, facadeMat) {
       dome.scale.y = 1.15; dome.position.set(d.x, DB + d.y + 4, d.z);
       const fin = new THREE.Mesh(new THREE.ConeGeometry(0.5, 4, 8), gold); fin.position.set(d.x, DB + d.y + 4 + d.r * 1.15 + 1.8, d.z);
       parts.push(drum, dome, fin);
+      // أربع قباب صغيرة في الزوايا كما في المساجد العمانية
+      const hw = d.r * 1.35, rr = d.r * 0.28;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const sd = new THREE.Mesh(new THREE.SphereGeometry(rr, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), green); sd.scale.y = 1.2; sd.position.set(d.x + sx * hw, DB + d.y, d.z + sz * hw);
+        const sf = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.6, 6), gold); sf.position.set(d.x + sx * hw, DB + d.y + rr * 1.2 + 0.7, d.z + sz * hw);
+        parts.push(sd, sf);
+      }
     }
     for (const m of extras.minarets) {
       const MB = m.base ?? BASE;
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.3, m.h, 16), white); shaft.position.set(m.x, MB + m.h / 2, m.z);
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.0, m.h, 16), white); // مئذنة أنحف shaft.position.set(m.x, MB + m.h / 2, m.z);
       const bal = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 2.2, 1.6, 16), white); bal.position.set(m.x, MB + m.h * 0.78, m.z);
-      const top = new THREE.Mesh(new THREE.ConeGeometry(2.0, 6, 16), green); top.position.set(m.x, MB + m.h + 3, m.z);
-      parts.push(shaft, bal, top);
+      const top = new THREE.Mesh(new THREE.SphereGeometry(2.0, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), green); top.scale.y = 1.6; top.position.set(m.x, MB + m.h, m.z);
+      const tf = new THREE.Mesh(new THREE.ConeGeometry(0.25, 2.4, 6), gold); tf.position.set(m.x, MB + m.h + 4.4, m.z);
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.8, 16), white); ring.position.set(m.x, MB + m.h * 0.45, m.z);
+      parts.push(shaft, bal, top, tf, ring);
     }
     // دمج القباب والمآذن: مجسم واحد لكل خامة بدل عشرات المجسمات الصغيرة
     for (const mat of [white, green, gold]) {
