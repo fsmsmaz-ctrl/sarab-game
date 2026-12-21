@@ -182,6 +182,7 @@ async function boot() {
   const nature = buildNature({ lowDetail: LOW_DETAIL, city, net: world.net, heightAt, terrainArrays, veg, villages, woodMat: createUrbanMaterial(urban, URBAN.wood, URBAN.wood, 2.0, [1.3, 1.08, 0.84]), duneAt, camp });
   // الهاتف: تُرسم الأشجار والصخور والمصابيح حتى ٦٥٪ من مسافتها المعتادة؛ نقصت بالقياس نداءات الرسم والمثلثات
   // ولا يكاد يُرى الفرق لأن النخلة على ٨٤٠ م لا تتجاوز بضعة بكسلات طولًا
+  if (LOW_DETAIL) for (const k of nature.cull) k.o.userData.maxDist *= 0.5; // الآيفون: أعمدة الإنارة والأشجار والنخيل لا تُرسم بعيدًا (الضباب يخفيها) فتقل أوامر الرسم
   if (isTouch && Q < 2) { for (const k of nature.cull) k.o.userData.maxDist *= 0.65; nature.nearLod = 110; } // والنماذج المفصّلة للنخيل والأشجار حتى ١١٠ م بدل ٢٣٠ م (كانت ٦٢٪ من مثلثات المشهد)
   scene.add(nature.group);
   const backdrop = buildBackdrop(); scene.add(backdrop.group); // distant lands round the horizon

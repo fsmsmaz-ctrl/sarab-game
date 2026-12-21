@@ -148,7 +148,9 @@ function placeInstanced(geo, mat, list, f, cast = true) {
 }
 
 // Splits a big list of instances into spatial cells so frustum culling works and far cells can be hidden.
+let CELL_SCALE = 1; // الوضع الخفيف: خلايا أكبر = أوامر رسم أقل (كل خلية ونوع = أمر رسم)
 function cells(list, size = 500) {
+  size *= CELL_SCALE;
   const m = new Map();
   for (const it of list) { const k = Math.floor(it.x / size) + ',' + Math.floor(it.z / size); if (!m.has(k)) m.set(k, []); m.get(k).push(it); }
   return [...m.values()];
@@ -187,6 +189,7 @@ export function siteGas(net) {
 }
 
 export function buildNature(ctx) {
+  CELL_SCALE = ctx.lowDetail ? 2.4 : 1;
   const { city, net, heightAt, urbanMat, arrays } = ctx;
   const group = new THREE.Group();
   const R = mulberry32(4242);
