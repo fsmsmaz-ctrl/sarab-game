@@ -1,5 +1,6 @@
 // سراب — open-world browser game. Boot: menu + asset download → world build → game loop.
 import * as THREE from 'three';
+import { memFree, sweep } from './memfree.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -56,26 +57,28 @@ import { installNightLight, buildLampMap, setLampNight } from './world/nightligh
 import { AOPass } from './world/aopass.js';
 import { TAAPass } from './world/taa.js';
 installNightLight();
-import { Input, CameraRig, isTouch } from './controls.js';
+import { Input, CameraRig, isTouch, isIOS } from './controls.js';
 import { AudioSys } from './audio.js';
 import { UI, loadSettings, saveSettings, zoneName } from './ui.js';
 
 const settings = loadSettings();
 // الهاتف: إن قتل المتصفح الصفحة أثناء التحميل (ضغط الذاكرة) ثم أُعيد فتحها بعد قليل، نخفض الجودة درجة واحدة
 // بدل أن تنهار اللعبة في كل مرة (العلامة تُكتب عند الضغط على «ابدأ» وتُمسح حين يجهز العالم)
+let lastCrashStep = '';
+if (isTouch) { try { lastCrashStep = (+localStorage.getItem('sarab.boot') && localStorage.getItem('sarab.step')) || ''; localStorage.removeItem('sarab.step'); } catch (_) { /* ignore */ } }
 if (isTouch) { try { const t = +localStorage.getItem('sarab.boot'); if (t && Date.now() - t < 180000 && settings.quality > 0) { settings.quality--; saveSettings(settings); } localStorage.removeItem('sarab.boot'); } catch (_) { /* ignore */ } }
 const ui = new UI(settings);
 const canvas = document.getElementById('game');
 document.body.classList.toggle('touch', isTouch);
 // الهاتف يحمّل الخامات الكاملة (١٠٢٤) مثل الحاسوب؛ المصغّرة (٥١٢) فقط لجهاز قليل الذاكرة أو بعد خفض الجودة تلقائيًا
-const lowMem = !!navigator.deviceMemory && navigator.deviceMemory <= 3;
+const lowMem = isIOS || (!!navigator.deviceMemory && navigator.deviceMemory <= 3);
 const SMALL = isTouch && (settings.quality < 2 || lowMem);
 const TEX = SMALL ? 512 : 1024;
 const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
 let assets = null;
 loadAssets(buildManifest(SMALL), SIZES, (p, got, total) => ui.progress(p, got, total))
-  .then(a => { assets = a; ui.ready(); if (new URLSearchParams(location.search).has('autostart')) ui.onStart(); })
+  .then(a => { assets = a; ui.ready(); if (lastCrashStep) ui.toast('أُغلقت الصفحة في مرحلة «' + lastCrashStep + '» (ضغط الذاكرة)، خُفّضت الجودة تلقائيًا', 9000); if (new URLSearchParams(location.search).has('autostart')) ui.onStart(); })
   .catch(e => ui.error('تعذّر تحميل بعض ملفات اللعبة، حدّث الصفحة وحاول مجددًا. (' + e.message + ')'));
 
 let audio = null, started = false;
@@ -588,7 +591,8 @@ async function boot() {
   const viewDir = new THREE.Vector3();
   window.__dbg.culler = culler; window.__dbg.breakables = breakables; window.__dbg.rails = rails;
   ui.hideBuild(); ui.clickToPlay(true);
-  try { localStorage.removeItem('sarab.boot'); } catch (_) { /* ignore */ } // جهز العالم: لم تنهَر الصفحة
+  try { localStorage.removeItem('sarab.boot'); localStorage.removeItem('sarab.step'); } catch (_) { /* ignore */ } dispatchEvent(new Event('sarab-ready')); // جهز العالم
+  if (isIOS || new URLSearchParams(location.search).has('free')) { memFree.on = true; window.__dbg.freedMB = Math.round(sweep(scene) / 1e6); } // الآيفون: نحرّر نسخ الرؤوس بعد رفعها: لم تنهَر الصفحة
 
   const gov = createGovernor({ renderer, quality: Q, prCap, ao: aoPass, bloom, smaa: smaaPass, nature, grass, shops,
     resize: pr => { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); if (composer) { composer.setPixelRatio(pr); composer.setSize(innerWidth, innerHeight); } } });

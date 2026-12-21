@@ -1,6 +1,7 @@
 // الوضع الخفيف للأجهزة الضعيفة: تلوين أبسط يحفظ الخامات والألوان والظلال، ويستغني عن اللمعان وانعكاس السماء
 // (ما عدا السيارات وزجاج المحلات: خاماتها تحمل KEEP_SPEC). يُستدعى قبل ترجمة أي خامة.
 import * as THREE from 'three';
+import { isIOS } from './controls.js';
 
 // معالجات رسوميات مدمجة أو قديمة يثقل عليها التلوين الكامل
 const WEAK = /Intel.*(U?HD) Graphics|Mali-(4|T)|Mali-G(31|51|52)|Adreno \(TM\) [3-5]\d\d|PowerVR|SwiftShader|llvmpipe/i;
@@ -8,6 +9,7 @@ const WEAK = /Intel.*(U?HD) Graphics|Mali-(4|T)|Mali-G(31|51|52)|Adreno \(TM\) [
 export function wantsLight(choice) {
   if (choice === 'on') return true;
   if (choice === 'off') return false;
+  if (isIOS) return true; // الآيفون: ذاكرة الصفحة محدودة
   try {
     const gl = document.createElement('canvas').getContext('webgl2'), ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
     const name = gl ? gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : '';

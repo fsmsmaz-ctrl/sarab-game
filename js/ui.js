@@ -1,10 +1,10 @@
 // Arabic UI: menu, settings, modals, HUD (minimap, speedometer, zone, clock, prompts), big map with GPS routing.
 import { coastDist, regionMasks, biomeWeights, HALF, N, RES, DOWNTOWN, OASIS, oasisRadius } from './world/worldgen.js';
-import { isTouch } from './controls.js';
+import { isTouch, isIOS } from './controls.js';
 
 const KEY = 'sarab.settings.v1';
 export function loadSettings() {
-  const d = { vol: 0.8, sens: 1, fov: 65, inv: false, fps: false, quality: 2, light: 'auto', char: 'michelle', ver: 2 };
+  const d = { vol: 0.8, sens: 1, fov: 65, inv: false, fps: false, quality: isIOS ? 0 : 2, light: 'auto', char: 'michelle', ver: 2 };
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.ver !== 2) { delete s.quality; } Object.assign(d, s, { ver: 2 }); } catch (e) { /* private mode */ }
   return d; // الإصدار ٢: الجودة الافتراضية صارت «عالية» للحاسوب والهاتف، فلا يبقى اختيار قديم منخفض مثبّتًا
 }
@@ -22,7 +22,7 @@ export class UI {
     const selChar = c => { chars.forEach(b => b.classList.toggle('sel', b.dataset.c === c)); this.s.char = c; saveSettings(this.s); };
     chars.forEach(b => b.addEventListener('click', () => selChar(b.dataset.c))); selChar(this.s.char);
     // الهاتف قليل الذاكرة وحده لا يعرض «فائقة 4K» (٣٨٤٠ بكسلًا تحتاج ذاكرة كبيرة)
-    if (isTouch && !!navigator.deviceMemory && navigator.deviceMemory <= 3) { document.querySelector('#qualitySeg [data-q="3"]')?.remove(); if (this.s.quality > 2) this.s.quality = 2; }
+    if (isTouch && (isIOS || (!!navigator.deviceMemory && navigator.deviceMemory <= 3))) { document.querySelector('#qualitySeg [data-q="3"]')?.remove(); if (this.s.quality > (isIOS ? 1 : 2)) this.s.quality = isIOS ? 1 : 2; if (isIOS) document.querySelector('#qualitySeg [data-q="2"]')?.remove(); }
     const qs = [...document.querySelectorAll('#qualitySeg button')];
     const selQ = q => { qs.forEach(b => b.classList.toggle('sel', +b.dataset.q === q)); this.s.quality = q; saveSettings(this.s); };
     qs.forEach(b => b.addEventListener('click', () => selQ(+b.dataset.q))); selQ(this.s.quality);
@@ -88,7 +88,7 @@ export class UI {
   }
   ready() { const b = $('startBtn'); b.disabled = false; b.textContent = 'ابدأ اللعب'; $('loadBar').style.width = '100%'; $('loadTxt').textContent = 'اكتمل التحميل. اختر شخصيتك وابدأ.'; }
   error(msg) { $('loadTxt').textContent = msg; $('loadTxt').style.color = '#ff9c8a'; }
-  showBuild(t) { $('menu').classList.add('hidden'); $('mobileNote').classList.add('hidden'); $('build').classList.remove('hidden'); $('buildTxt').textContent = t; }
+  showBuild(t) { try { localStorage.setItem('sarab.step', t); } catch (_) { /* ignore */ } $('menu').classList.add('hidden'); $('mobileNote').classList.add('hidden'); $('build').classList.remove('hidden'); $('buildTxt').textContent = t; }
   hideBuild() { $('build').classList.add('hidden'); }
   clickToPlay(on) { $('clickPlay').classList.toggle('hidden', !on); }
   showHud(on) { $('hud').classList.toggle('hidden', !on); }
