@@ -340,7 +340,7 @@ async function boot() {
 
   // post-processing
   let composer = null, bloom = null, aoPass = null, smaaPass = null, ssrPass = null;
-  if (Q > 0) {
+  if (Q > 0 && !isIOS) { // الآيفون: بلا معالجة لاحقة (هدف نصف دقة عشرية ×٢ + توهج + إخراج بدقة Full HD ≈ ضعف الكلفة)
     // the scene pass keeps its depth for ambient occlusion (and does the multisampling itself); phones get it from «عالية» up,
     // below that a plain scene pass into a 2x multisampled target
     const heavy = !isTouch || Q >= 2;
