@@ -30,7 +30,7 @@ export function createGovernor({ pinPr, renderer, quality, prCap, resize, ao, bl
       shops.leafR2 = (baseLeaf * L.far) ** 2;
       grass.setThin(L.far * L.far);
       renderer.shadowMap.autoUpdate = !L.half; renderer.shadowMap.needsUpdate = true;
-      const cap = prCap(), pr = pinPr ? cap : Math.max(Math.min(isIOS ? 1 : 0.6, cap), cap * L.pr); // Full HD مثبّتة: يخفّف الحاكم غيرها
+      const cap = prCap(), pr = pinPr ? cap * (level >= 3 ? 0.67 : level >= 2 ? 0.85 : 1) : Math.max(Math.min(isIOS ? 1 : 0.6, cap), cap * L.pr); // Full HD تبقى ما دام الأداء جيدًا؛ إن هبط عن ٨٢٪ من الهدف تنزل تدريجيًا حتى ٧٢٠
       if (Math.abs(pr - renderer.getPixelRatio()) > 0.01) resize(pr);
       try { localStorage.setItem(KEY, JSON.stringify({ q: quality, level })); } catch (_) { /* ignore */ }
     },
