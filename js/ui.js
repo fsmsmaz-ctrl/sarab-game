@@ -154,7 +154,11 @@ export class UI {
     ctx.strokeStyle = 'rgba(70, 52, 34, 0.9)'; ctx.lineWidth = 1.5;
     for (const p of villages) { const a = [u(p.x0), u(p.z0), (p.x1 - p.x0) / RES, (p.z1 - p.z0) / RES]; ctx.fillRect(...a); ctx.strokeRect(...a); }
     ctx.fillStyle = 'rgba(150, 142, 130, 0.95)';
-    for (const bd of [...city.buildings, ...(city.houses || []).map(h => ({ tiers: [h] }))]) { const t = bd.tiers[0]; ctx.fillRect(u(t.x0), u(t.z0), (t.x1 - t.x0) / RES, (t.z1 - t.z0) / RES); }
+    // الخريطة بعد حذف المباني القديمة: لا تُرسم بصمات المباني المستبدلة، وتُرسم بدلها بصمات المباني الجديدة (مصادمها) والقلعة
+    const solid = (city.colliders || []).filter(c => c.x1 - c.x0 > 4 && c.z1 - c.z0 > 4 && (c.y1 ?? 0) > 6).map(c => ({ tiers: [c] }));
+    const fortB = city.blocks.find(k => k.fort);
+    if (fortB) solid.push({ tiers: [{ x0: fortB.fort.x - 37, x1: fortB.fort.x + 37, z0: fortB.fort.z - 37, z1: fortB.fort.z + 37 }] });
+    for (const bd of [...city.buildings.filter(o => !o.replaced), ...solid, ...(city.houses || []).map(h => ({ tiers: [h] }))]) { const t = bd.tiers[0]; ctx.fillRect(u(t.x0), u(t.z0), (t.x1 - t.x0) / RES, (t.z1 - t.z0) / RES); }
     const order = ['mountain', 'street', 'connector', 'highway'];
     for (const pass of [0, 1]) for (const type of order) for (const e of net.edges) {
       if (e.type !== type) continue;
