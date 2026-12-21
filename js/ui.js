@@ -4,7 +4,7 @@ import { isTouch, isIOS } from './controls.js';
 
 const KEY = 'sarab.settings.v1';
 export function loadSettings() {
-  const d = { vol: 0.8, sens: 1, fov: 65, inv: false, fps: isIOS, quality: isIOS ? 0 : 2, light: 'auto', char: 'michelle', ver: 2 };
+  const d = { vol: 0.8, sens: 1, fov: 65, inv: false, fps: isIOS, quality: isIOS ? 1 : 2, light: 'auto', char: 'michelle', ver: 2 };
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.ver !== 2) { delete s.quality; } Object.assign(d, s, { ver: 2 }); } catch (e) { /* private mode */ }
   return d; // الإصدار ٢: الجودة الافتراضية صارت «عالية» للحاسوب والهاتف، فلا يبقى اختيار قديم منخفض مثبّتًا
 }
@@ -22,13 +22,11 @@ export class UI {
     const selChar = c => { chars.forEach(b => b.classList.toggle('sel', b.dataset.c === c)); this.s.char = c; saveSettings(this.s); };
     chars.forEach(b => b.addEventListener('click', () => selChar(b.dataset.c))); selChar(this.s.char);
     // الهاتف قليل الذاكرة وحده لا يعرض «فائقة 4K» (٣٨٤٠ بكسلًا تحتاج ذاكرة كبيرة)
-    if (isTouch && (isIOS || (!!navigator.deviceMemory && navigator.deviceMemory <= 3))) { document.querySelector('#qualitySeg [data-q="3"]')?.remove(); if (this.s.quality > (isIOS ? 1 : 2)) this.s.quality = isIOS ? 1 : 2; if (isIOS) document.querySelector('#qualitySeg [data-q="2"]')?.remove(); }
+    if (isTouch && (isIOS || (!!navigator.deviceMemory && navigator.deviceMemory <= 3))) { document.querySelector('#qualitySeg [data-q="3"]')?.remove(); if (this.s.quality > 2) this.s.quality = 2; }
     const qs = [...document.querySelectorAll('#qualitySeg button')];
     const selQ = q => { qs.forEach(b => b.classList.toggle('sel', +b.dataset.q === q)); this.s.quality = q; saveSettings(this.s); };
     qs.forEach(b => b.addEventListener('click', () => selQ(+b.dataset.q))); selQ(this.s.quality);
-    const ls = [...document.querySelectorAll('#lightSeg button')];
-    const selL = v => { ls.forEach(b => b.classList.toggle('sel', b.dataset.l === v)); this.s.light = v; saveSettings(this.s); };
-    ls.forEach(b => b.addEventListener('click', () => selL(b.dataset.l))); selL(this.s.light);
+    this.s.light = 'auto'; // الوضع الخفيف حُذف: اللعبة ثابتة على وضع واحد يحدده الجهاز
     // modals
     document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => this.openModal(b.dataset.open)));
     document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => this.closeModal()));
@@ -57,7 +55,7 @@ export class UI {
       const n = $('mobileNote'); n.classList.remove('hidden');
       // الآيفون لا يسمح للصفحة بملء الشاشة: نرشد اللاعب إلى «إضافة إلى الشاشة الرئيسية» ليختفي شريط المتصفح
       if (!document.documentElement.requestFullscreen) n.textContent = 'للعب بملء الشاشة: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية» وافتح اللعبة منها. وأدر الهاتف بالعرض.';
-      if (isIOS) n.textContent = 'الآيفون: «منخفضة» = دقة 720 و«متوسطة» = دقة 900 (أوضح وأثقل). أدر الشاشة بالعرض، وفعّل «إظهار عدد الإطارات» من الإعدادات لقياس الأداء.';
+      if (isIOS) n.textContent = 'الجودة: «منخفضة» أعلى إطارات وأبسط صورة · «متوسطة» الأفضل توازنًا (موصى بها) · «عالية» أوضح صورة وإطارات أقل. أدر الشاشة بالعرض، وفعّل «إظهار عدد الإطارات» من الإعدادات لقياس الأداء.';
       n.addEventListener('pointerdown', () => n.classList.add('hidden'));
     }
     this.toastT = 0; this.zoneName = ''; this.miniCtx = $('minimap').getContext('2d');

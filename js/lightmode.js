@@ -7,8 +7,6 @@ import { isIOS } from './controls.js';
 const WEAK = /Intel.*(U?HD) Graphics|Mali-(4|T)|Mali-G(31|51|52)|Adreno \(TM\) [3-5]\d\d|PowerVR|SwiftShader|llvmpipe/i;
 
 export function wantsLight(choice) {
-  if (choice === 'on') return true;
-  if (choice === 'off') return false;
   if (isIOS) return true; // الآيفون: ذاكرة الصفحة محدودة
   try {
     const gl = document.createElement('canvas').getContext('webgl2'), ext = gl && gl.getExtension('WEBGL_debug_renderer_info');

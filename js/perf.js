@@ -15,7 +15,7 @@ import { isIOS } from './controls.js';
 import { FOG } from './world/fogfar.js';
 const KEY = 'sarab.perf3';
 
-export function createGovernor({ pinPr, renderer, quality, prCap, resize, ao, bloom, smaa, nature, grass, shops }) {
+export function createGovernor({ pinPr, fixedLevel = null, renderer, quality, prCap, resize, ao, bloom, smaa, nature, grass, shops }) {
   const baseDist = nature.cull.map(k => k.o.userData.maxDist), baseNear = nature.nearLod || 230, baseLeaf = Math.sqrt(shops.leafR2 || 100 * 100);
   let level = 0, acc = 0, n = 0, settle = 1, good = 0, wait = 0, rose = 0, tick = 0, floorL = LEVELS.length - 1, before = 0;
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.q === quality) level = Math.max(0, Math.min(LEVELS.length - 1, s.level - 1)); } catch (_) { /* ignore */ }
@@ -34,13 +34,14 @@ export function createGovernor({ pinPr, renderer, quality, prCap, resize, ao, bl
       shops.leafR2 = (baseLeaf * L.far) ** 2;
       grass.setThin(L.far * L.far);
       renderer.shadowMap.autoUpdate = !L.half; renderer.shadowMap.needsUpdate = true;
-      const cap = prCap(), pr = pinPr ? cap * PIN_PR[level] : Math.max(Math.min(isIOS ? 1 : 0.6, cap), cap * L.pr); // Full HD تبقى ما دام الأداء جيدًا؛ إن هبط عن ٨٢٪ من الهدف تنزل تدريجيًا حتى ٧٢٠
+      const cap = prCap(), pr = pinPr ? cap * (fixedLevel !== null ? 1 : PIN_PR[level]) : Math.max(Math.min(isIOS ? 1 : 0.6, cap), cap * L.pr); // Full HD تبقى ما دام الأداء جيدًا؛ إن هبط عن ٨٢٪ من الهدف تنزل تدريجيًا حتى ٧٢٠
       if (Math.abs(pr - renderer.getPixelRatio()) > 0.01) resize(pr);
       try { localStorage.setItem(KEY, JSON.stringify({ q: quality, level })); } catch (_) { /* ignore */ }
     },
     // كل إطار: في المستويات الأخف تُعاد الظلال كل إطارين
     frame() { if (!renderer.shadowMap.autoUpdate && (tick++ & 1) === 0) renderer.shadowMap.needsUpdate = true; },
     sample(raw, hz) {
+      if (fixedLevel !== null) return; // وضع ثابت لكل جودة: لا يتغير أثناء اللعب
       if (raw <= 0 || raw > 0.4) return; // تبويب مخفي أو تعليقة عابرة
       acc += raw; n++; wait = Math.max(0, wait - raw); rose = Math.max(0, rose - raw);
       if (acc < 2) return;
@@ -57,7 +58,7 @@ export function createGovernor({ pinPr, renderer, quality, prCap, resize, ao, bl
       } else good = 0;
     },
   };
-  if (isIOS && level < 2) level = 2; // الآيفون: نبدأ بدقة أخف قليلًا بدل المرور بإطارات منخفضة أول ثوانٍ
+  if (fixedLevel !== null) level = fixedLevel; else if (isIOS && level < 2) level = 2; // الآيفون: نبدأ بدقة أخف قليلًا بدل المرور بإطارات منخفضة أول ثوانٍ
   api.set(level);
   return api;
 }
