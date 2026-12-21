@@ -353,7 +353,7 @@ diffuseColor.rgb *= rc * vec3(0.85, 0.8, 0.76);`);
   // palms and trees: Blender-modelled detail near the camera, the light card versions further out (same cells, so
   // exactly one of the two is drawn for every cell)
   const VG = {};
-  if (ctx.veg) ctx.veg.scene.traverse(o => { if (o.isMesh) { o.updateWorldMatrix(true, false); VG[o.name] = o.geometry.clone().applyMatrix4(o.matrixWorld); } });
+  if (ctx.veg && !ctx.lowDetail) ctx.veg.scene.traverse(o => { if (o.isMesh) { o.updateWorldMatrix(true, false); VG[o.name] = o.geometry.clone().applyMatrix4(o.matrixWorld); } });
   const near = !!(VG.palm_trunk && VG.palm_crown && VG.tree_wood && VG.acacia_wood);
   const vBark = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
   const vFrond = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.78 });

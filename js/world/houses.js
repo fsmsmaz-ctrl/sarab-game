@@ -4,6 +4,7 @@ import { NIGHT, addNightGlow } from './nightwin.js';
 import * as THREE from 'three';
 import { DOOR } from './kenneydoor.js';
 import { loadFurniture, placeFurniture } from './furniture.js';
+import { LOW_DETAIL } from '../controls.js';
 
 const T = 0.25;                           // سماكة الجدار
 const DW = 1.3, DH = 2.45;                // فتحة الباب
@@ -475,7 +476,7 @@ export function buildHouses(list, statics) {
   const group = new THREE.Group(); group.name = 'houses';
   const out = { group, rooms: [], list, statics, grid: new Map(), live: new Map(), timer: 0, furn: null };
   if (!list.length) return out;
-  loadFurniture(group).then(f => { if (f.size) { out.furn = f; out.stale = true; } });
+  if (!LOW_DETAIL) loadFurniture(group).then(f => { if (f.size) { out.furn = f; out.stale = true; } });
   const map = plaster();
   const relief = photo('beige_wall_001_nor');
   const std = (opts, indoor) => {

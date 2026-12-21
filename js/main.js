@@ -57,7 +57,7 @@ import { installNightLight, buildLampMap, setLampNight } from './world/nightligh
 import { AOPass } from './world/aopass.js';
 import { TAAPass } from './world/taa.js';
 installNightLight();
-import { Input, CameraRig, isTouch, isIOS } from './controls.js';
+import { Input, CameraRig, isTouch, isIOS, LOW_DETAIL } from './controls.js';
 import { AudioSys } from './audio.js';
 import { UI, loadSettings, saveSettings, zoneName } from './ui.js';
 
@@ -179,7 +179,7 @@ async function boot() {
   ui.showBuild('زراعة النخيل وتركيب الإنارة والإشارات'); await frame();
   let veg = null; // detailed palms and trees modelled in Blender (near LOD)
   try { veg = await new GLTFLoader().parseAsync(assets.mdl_vegetation, ''); } catch (e) { console.warn('vegetation model', e); }
-  const nature = buildNature({ city, net: world.net, heightAt, terrainArrays, veg, villages, woodMat: createUrbanMaterial(urban, URBAN.wood, URBAN.wood, 2.0, [1.3, 1.08, 0.84]), duneAt, camp });
+  const nature = buildNature({ lowDetail: LOW_DETAIL, city, net: world.net, heightAt, terrainArrays, veg, villages, woodMat: createUrbanMaterial(urban, URBAN.wood, URBAN.wood, 2.0, [1.3, 1.08, 0.84]), duneAt, camp });
   // الهاتف: تُرسم الأشجار والصخور والمصابيح حتى ٦٥٪ من مسافتها المعتادة؛ نقصت بالقياس نداءات الرسم والمثلثات
   // ولا يكاد يُرى الفرق لأن النخلة على ٨٤٠ م لا تتجاوز بضعة بكسلات طولًا
   if (isTouch && Q < 2) { for (const k of nature.cull) k.o.userData.maxDist *= 0.65; nature.nearLod = 110; } // والنماذج المفصّلة للنخيل والأشجار حتى ١١٠ م بدل ٢٣٠ م (كانت ٦٢٪ من مثلثات المشهد)

@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MODEL_URLS } from '../modelurls.js';
 import { addNightGlow } from './nightwin.js';
+import { LOW_DETAIL } from '../controls.js';
 
 const DIR = 'assets/models/quaternius/';
 const MAT_NAMES = ['MI_RedBrick', 'MI_RedBrick_Pale', 'MI_InteriorWall', 'MI_Trim', 'MI_Trim_Dark', 'MI_Trim_Green', 'MI_Trim_MetalConcrete', 'MI_Glass', 'MI_FakeInterior', 'MI_Concrete', 'MI_Ornaments', 'MI_Asphalt'];
@@ -151,8 +152,9 @@ export async function loadQuatKit(R) {
 
   // the archetypes: low and mid-rise for the rows along the streets, tall ones for the centre
   const out = [], styles = ['brick', 'metal', 'trim', 'metal', 'trim', 'brick'];
-  for (let i = 0; i < 30; i++) out.push({ low: true, ...build({ bx: 4 + Math.floor(R() * 6), bz: 4 + Math.floor(R() * 3), floors: 3 + Math.floor(R() * 4), style: styles[i % styles.length] }) });
-  for (let i = 0; i < 12; i++) out.push({ tall: true, ...build({ bx: [6, 7, 8, 10][i % 4], bz: 5 + Math.floor(R() * 3), floors: 8 + Math.floor(R() * 7), style: i % 2 ? 'metal' : styles[i % styles.length] }) });
+  const NLOW = LOW_DETAIL ? 10 : 30, NTALL = LOW_DETAIL ? 4 : 12; // الآيفون: أنماط أقل لتخفيف الذاكرة (كل نمط مئات آلاف الرؤوس)
+  for (let i = 0; i < NLOW; i++) out.push({ low: true, ...build({ bx: 4 + Math.floor(R() * 6), bz: 4 + Math.floor(R() * 3), floors: 3 + Math.floor(R() * 4), style: styles[i % styles.length] }) });
+  for (let i = 0; i < NTALL; i++) out.push({ tall: true, ...build({ bx: [6, 7, 8, 10][i % 4], bz: 5 + Math.floor(R() * 3), floors: 8 + Math.floor(R() * 7), style: i % 2 ? 'metal' : styles[i % styles.length] }) });
   out.forEach((a, i) => { a.name = 'q' + i; a.pack = 'quat'; });
   return out;
 }
