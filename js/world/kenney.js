@@ -106,7 +106,8 @@ export async function applyKenneyDistrict(city, center, radius) {
   // the generated buildings' colliders, roof props, parked cars and litter go
   const same = (c, t) => Math.abs(c.x0 - t.x0) < 0.01 && Math.abs(c.z0 - t.z0) < 0.01 && Math.abs(c.x1 - t.x1) < 0.01 && Math.abs(c.z1 - t.z1) < 0.01;
   city.colliders = city.colliders.filter(c => !gone.some(b => same(c, b.tiers[0])) && !village.some(b => same(c, b.tiers[0])));
-  for (const k of ['tanks', 'acs', 'dishes', 'antennas', 'parked', 'litter']) if (city.props[k]) city.props[k] = city.props[k].filter(p => !inLot(p.x, p.z));
+  const litterAll = (city.props.litter || []).slice(); // أغراض الأزقة: تُحذف من داخل المباني الجديدة فقط (كانت تُحذف كلها فتخلو الأزقة)
+  for (const k of ['tanks', 'acs', 'dishes', 'antennas', 'parked']) if (city.props[k]) city.props[k] = city.props[k].filter(p => !inLot(p.x, p.z));
 
   const R = mulberry32(4242), pick = a => a[Math.floor(R() * a.length)];
   const placements = [], colliders = [];
@@ -129,7 +130,7 @@ export async function applyKenneyDistrict(city, center, radius) {
     const m = models.get(name); if (!m) return;
     placements.push({ name, x, z, yaw, s, tint, y, open });
     const quarter = Math.abs(Math.round(yaw / (Math.PI / 2))) % 2 === 1, hw = (quarter ? m.d : m.w) * s / 2, hd = (quarter ? m.w : m.d) * s / 2;
-    colliders.push({ x0: x - hw, x1: x + hw, z0: z - hd, z1: z + hd, y1: y + m.h * s, y0: open ? y + 3 * s : undefined });
+    colliders.push({ x0: x - hw, x1: x + hw, z0: z - hd, z1: z + hd, y1: y + m.h * s, y0: open ? y + 3 * s : undefined, yaw });
   };
   const village_ = () => { // outlying village houses: one model per old footprint, at the old building's ground height
     for (const b of village) {
@@ -261,5 +262,46 @@ export async function applyKenneyDistrict(city, center, radius) {
   // للخلية الواحدة (المفصّل والمبسّط) مركز واحد، وإلا اختفى المبنى أو تراكب الشكلان عند حدّ التبديل
   for (const m of cells) m.userData.sc = m.userData.pair ? m.userData.pair.userData.sc : m.boundingSphere.center.clone();
   const lod = camera => { const cx = camera.position.x, cz = camera.position.z; const NEAR = window.__LN ?? (LOW_DETAIL ? 75 : 180), FAR = window.__LF ?? (LOW_DETAIL ? 520 : 800), SH = LOW_DETAIL ? 100 : 230; /* الوضع الخفيف: التفصيل الثقيل (مئات آلاف الرؤوس للمبنى) قريبًا جدًا فقط */ for (const m of cells) { const c = m.userData.sc, dx = c.x - cx, dz = c.z - cz, d2 = dx * dx + dz * dz, r = m.boundingSphere.radius; const q = m.userData.q; if (q === 'det') { const nr = NEAR + Math.min(r, 30); m.userData.near = d2 < (m.userData.near ? (nr + 15) ** 2 : nr * nr); } m.visible = m.userData.want = d2 < (Math.min(FAR, FOG.far) + r) ** 2 && (q === 'det' ? m.userData.near : q === 'prox' ? !m.userData.pair.userData.near : true); if (q !== 'prox') m.castShadow = d2 < (SH + r) * (SH + r); } };
+  // الأزقة: أغراضها وُلّدت عند جدران المباني القديمة، فتبقى عائمة في الساحات بعد الاستبدال (٩٧٪ منها بعيدة عن أي جدار).
+  // نعيد تثبيت كل غرض على أقرب جدار فعلي لمبنى جديد داخل نفس القطعة، ونحذف ما لا جدار قربه.
+  { const CS = 24, grid = new Map(), big = colliders.filter(c => c.x1 - c.x0 > 3 && c.z1 - c.z0 > 3 && c.y1 - BASE > 3);
+    for (const c of big) for (let i = Math.floor((c.x0 - 9) / CS); i <= Math.floor((c.x1 + 9) / CS); i++) for (let j = Math.floor((c.z0 - 9) / CS); j <= Math.floor((c.z1 + 9) / CS); j++) { const k = i + ',' + j; (grid.get(k) || grid.set(k, []).get(k)).push(c); }
+    const cell = (x, z) => grid.get(Math.floor(x / CS) + ',' + Math.floor(z / CS)) || [];
+    const lotsA = [...lots], lotOf = (x, z) => lotsA.some(L => x > L.x0 + 0.4 && x < L.x1 - 0.4 && z > L.z0 + 0.4 && z < L.z1 - 0.4);
+    const hsGrid = new Map(); for (const h of city.houses || []) for (let i = Math.floor(h.x0 / CS); i <= Math.floor(h.x1 / CS); i++) for (let j = Math.floor(h.z0 / CS); j <= Math.floor(h.z1 / CS); j++) { const k = i + ',' + j; (hsGrid.get(k) || hsGrid.set(k, []).get(k)).push(h); }
+    const inHouse = (x, z) => (hsGrid.get(Math.floor(x / CS) + ',' + Math.floor(z / CS)) || []).some(h => x > h.x0 - 0.3 && x < h.x1 + 0.3 && z > h.z0 - 0.3 && z < h.z1 + 0.3);
+    const OFF = { dumpster: [0.62, 0], wheelie: [0.45, 0.1], pallet: [0.12, 0], pipe: [0.12, 0], stain: [0.3, 1.1], can: [0.25, 1.4], paper: [0.25, 1.4], bag: [0.3, 1.0], box: [0.35, 1.0] };
+    const out = [], placed = [], dumpCols = [], DUMP_Y = CITY_H + CURB_H + 1.3;
+    for (const it of litterAll) {
+      if (LOW_DETAIL && (it.k === 'can' || it.k === 'paper' || it.k === 'stain')) continue;
+      let best = null, bd = 9;
+      for (const c of cell(it.x, it.z)) {
+        const qx = Math.min(Math.max(it.x, c.x0), c.x1), qz = Math.min(Math.max(it.z, c.z0), c.z1);
+        if (qx === it.x && qz === it.z) continue; // داخل المبنى
+        const dx = it.x - qx, dz = it.z - qz, d = Math.hypot(dx, dz);
+        if (d < bd) { bd = d; best = { c, qx, qz, dx, dz }; }
+      }
+      if (!best) continue;
+      const { c, dx, dz } = best, nx = Math.abs(dx) > Math.abs(dz) ? Math.sign(dx) : 0, nz = nx ? 0 : Math.sign(dz || 1);
+      if (c.yaw !== undefined && it.k !== 'pipe' && it.k !== 'stain' && Math.sin(c.yaw) * nx + Math.cos(c.yaw) * nz > 0.7) continue; // واجهة المبنى فيها بابه: لا حاويات أمام الأبواب
+      const r = Math.abs(Math.sin(it.x * 12.9898 + it.z * 78.233) * 43758.5453) % 1, [o0, o1] = OFF[it.k] || [0.4, 0.6], off = o0 + r * o1;
+      const along = nx ? Math.min(Math.max(it.z, c.z0 + 0.4), c.z1 - 0.4) : Math.min(Math.max(it.x, c.x0 + 0.4), c.x1 - 0.4);
+      const x = nx ? (nx > 0 ? c.x1 : c.x0) + nx * off : along, z = nx ? along : (nz > 0 ? c.z1 : c.z0) + nz * off;
+      if (!lotOf(x, z) || inHouse(x, z)) continue;
+      if (cell(x, z).some(o => o !== c && x > o.x0 - 0.3 && x < o.x1 + 0.3 && z > o.z0 - 0.3 && z < o.z1 + 0.3)) continue;
+      const q = { ...it, x, z };
+      if (it.k === 'dumpster') {
+        if (placed.some(u => (u.x - x) ** 2 + (u.z - z) ** 2 < 10)) continue; // لا حاويتان متقاربتان
+        placed.push(q); q.rot = Math.atan2(nx, nz);
+        const hx = nx ? 0.6 : 0.95, hz = nx ? 0.95 : 0.6;
+        dumpCols.push({ x0: x - hx, z0: z - hz, x1: x + hx, z1: z + hz, y1: DUMP_Y });
+      } else if (it.k === 'wheelie' || it.k === 'pallet') q.rot = Math.atan2(nx, nz) + (it.k === 'wheelie' ? (r - 0.5) * 0.5 : 0);
+      else if (it.k === 'pipe') q.h = Math.max(2, Math.min(c.y1 - BASE - 0.3, 24));
+      out.push(q);
+    }
+    // ما بقي حول الحاويات الجديدة من أغراض صغيرة داخل جسمها يُحذف
+    city.props.litter = out.filter(p => p.k === 'dumpster' || !dumpCols.some(d => p.x > d.x0 - 0.1 && p.x < d.x1 + 0.1 && p.z > d.z0 - 0.1 && p.z < d.z1 + 0.1));
+    city.colliders = city.colliders.filter(c => c.y1 !== DUMP_Y).concat(dumpCols);
+  }
   return { group, lod, colliders, count: placements.length, replaced: gone.length };
 }
