@@ -77,7 +77,7 @@ function tintMaterial(src) {
       .replace('#include <color_fragment>', '')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, kGlass);');
     addNightGlow(sh, 'kGlass');
-    addWallDetail(sh, 'kGlass');
+    if (!LOW_DETAIL) addWallDetail(sh, 'kGlass'); // الآيفون: بلا ضوضاء الجدران (عدة ضوضاءات لكل بكسل)
   };
   m.customProgramCacheKey = () => 'kenneyTint';
   return m;

@@ -20,7 +20,8 @@ function makeMaterials() {
     const t = tl.load(DIR + 'tex/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.anisotropy = 4;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
   })());
-  const pbr = (set, color, rough = 1) => new THREE.MeshStandardMaterial({ map: tex(set + '_c.jpg', true), normalMap: tex(set + '_n.jpg', false), roughnessMap: tex(set + '_o.jpg', false), metalnessMap: tex(set + '_o.jpg', false), color, roughness: rough, metalness: 1 });
+  // الآيفون: خامة واحدة بدل أربع (لون فقط)، بلا خريطة سطح ولا خشونة ولا معدنية: واجهات المدينة تملأ الشاشة وكل بكسل كان يقرأ أربع خامات
+  const pbr = (set, color, rough = 1) => LOW_DETAIL ? new THREE.MeshStandardMaterial({ map: tex(set + '_c.jpg', true), color, roughness: 0.9, metalness: 0 }) : new THREE.MeshStandardMaterial({ map: tex(set + '_c.jpg', true), normalMap: tex(set + '_n.jpg', false), roughnessMap: tex(set + '_o.jpg', false), metalnessMap: tex(set + '_o.jpg', false), color, roughness: rough, metalness: 1 });
   const m = {
     MI_RedBrick: pbr('brick', 0xffffff), MI_RedBrick_Pale: pbr('brick', 0xffffff), MI_InteriorWall: pbr('brick', 0x8a8478),
     MI_Trim: pbr('trim', 0xffffff), MI_Trim_Dark: pbr('trim', 0x6e6a64), MI_Trim_Green: pbr('trim', 0x66786b),
