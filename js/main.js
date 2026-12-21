@@ -106,7 +106,7 @@ async function boot() {
   });
   // render-resolution ceiling per quality; «فائقة» goes to the screen's native density and, on a smaller screen,
   // supersamples up to a 4K-wide image (3840 px), then the dynamic resolution below keeps the frame rate
-  const prCap = () => Q === 3 ? Math.min(2.5, Math.max(devicePixelRatio, 3840 / Math.max(innerWidth, innerHeight))) : Math.min(devicePixelRatio, isIOS ? [1.5, 1.75, 2][Q] : [1, 1.25, isTouch ? 2 : 1.6][Q]);
+  const prCap = () => Q === 3 ? Math.min(2.5, Math.max(devicePixelRatio, 3840 / Math.max(innerWidth, innerHeight))) : Math.min(devicePixelRatio, isIOS ? Math.max(1, 1 * [720, 1080, 1080][Q] / Math.max(1, Math.min(innerWidth, innerHeight))) : [1, 1.25, isTouch ? 2 : 1.6][Q]);
   renderer.setPixelRatio(prCap());
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -595,7 +595,7 @@ async function boot() {
   if (isTouch) { const seenT = new Set(), list = []; scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) { const t = m[k]; if (t && t.isTexture && !seenT.has(t) && t.image) { seenT.add(t); list.push(t); } } }); const warm = () => { for (let i = 0; i < 3 && list.length; i++) { try { renderer.initTexture(list.pop()); } catch (_) { /* تجاهل */ } } if (list.length) requestAnimationFrame(warm); }; requestAnimationFrame(warm); }
   if (isIOS || new URLSearchParams(location.search).has('free')) { memFree.on = true; window.__dbg.freedMB = Math.round(sweep(scene) / 1e6); } // الآيفون: نحرّر نسخ الرؤوس بعد رفعها: لم تنهَر الصفحة
 
-  const gov = createGovernor({ renderer, quality: Q, prCap, ao: aoPass, bloom, smaa: smaaPass, nature, grass, shops,
+  const gov = createGovernor({ pinPr: isIOS && Q >= 1, renderer, quality: Q, prCap, ao: aoPass, bloom, smaa: smaaPass, nature, grass, shops,
     resize: pr => { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); if (composer) { composer.setPixelRatio(pr); composer.setSize(innerWidth, innerHeight); } } });
   window.__dbg.gov = gov; window.__dbg.light = light;
 

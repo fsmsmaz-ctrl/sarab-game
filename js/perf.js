@@ -11,7 +11,7 @@ const LEVELS = [
 import { isIOS } from './controls.js';
 const KEY = 'sarab.perf3';
 
-export function createGovernor({ renderer, quality, prCap, resize, ao, bloom, smaa, nature, grass, shops }) {
+export function createGovernor({ pinPr, renderer, quality, prCap, resize, ao, bloom, smaa, nature, grass, shops }) {
   const baseDist = nature.cull.map(k => k.o.userData.maxDist), baseNear = nature.nearLod || 230, baseLeaf = Math.sqrt(shops.leafR2 || 100 * 100);
   let level = 0, acc = 0, n = 0, settle = 1, good = 0, wait = 0, rose = 0, tick = 0, floorL = LEVELS.length - 1, before = 0;
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.q === quality) level = Math.max(0, Math.min(LEVELS.length - 1, s.level - 1)); } catch (_) { /* ignore */ }
@@ -30,7 +30,7 @@ export function createGovernor({ renderer, quality, prCap, resize, ao, bloom, sm
       shops.leafR2 = (baseLeaf * L.far) ** 2;
       grass.setThin(L.far * L.far);
       renderer.shadowMap.autoUpdate = !L.half; renderer.shadowMap.needsUpdate = true;
-      const cap = prCap(), pr = Math.max(Math.min(isIOS ? 1 : 0.6, cap), cap * L.pr);
+      const cap = prCap(), pr = pinPr ? cap : Math.max(Math.min(isIOS ? 1 : 0.6, cap), cap * L.pr); // Full HD مثبّتة: يخفّف الحاكم غيرها
       if (Math.abs(pr - renderer.getPixelRatio()) > 0.01) resize(pr);
       try { localStorage.setItem(KEY, JSON.stringify({ q: quality, level })); } catch (_) { /* ignore */ }
     },
@@ -40,7 +40,7 @@ export function createGovernor({ renderer, quality, prCap, resize, ao, bloom, sm
       if (raw <= 0 || raw > 0.4) return; // تبويب مخفي أو تعليقة عابرة
       acc += raw; n++; wait = Math.max(0, wait - raw); rose = Math.max(0, rose - raw);
       if (acc < 2) return;
-      const fps = n / acc, target = Math.min(hz, 45); acc = 0; n = 0;
+      const fps = n / acc, target = Math.min(hz, isIOS ? 60 : 45); acc = 0; n = 0;
       if (settle > 0) { settle--; return; } // أول نافذة بعد أي تغيير لا تُحسب
       // جهاز عائقه الأشكال لا البكسلات: إن لم يرفع آخر تخفيف للدقة معدلَ الإطارات فلا داعي لصورة أنعم بلا فائدة
       if (before && level >= 4 && fps < before * 1.05) { floorL = level - 1; before = 0; settle = 1; api.set(floorL); return; }

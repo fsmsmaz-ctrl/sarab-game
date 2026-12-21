@@ -4,7 +4,7 @@ import { isTouch, isIOS } from './controls.js';
 
 const KEY = 'sarab.settings.v1';
 export function loadSettings() {
-  const d = { vol: 0.8, sens: 1, fov: 65, inv: false, fps: false, quality: isIOS ? 0 : 2, light: 'auto', char: 'michelle', ver: 2 };
+  const d = { vol: 0.8, sens: 1, fov: 65, inv: false, fps: isIOS, quality: isIOS ? 0 : 2, light: 'auto', char: 'michelle', ver: 2 };
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.ver !== 2) { delete s.quality; } Object.assign(d, s, { ver: 2 }); } catch (e) { /* private mode */ }
   return d; // الإصدار ٢: الجودة الافتراضية صارت «عالية» للحاسوب والهاتف، فلا يبقى اختيار قديم منخفض مثبّتًا
 }
@@ -57,6 +57,7 @@ export class UI {
       const n = $('mobileNote'); n.classList.remove('hidden');
       // الآيفون لا يسمح للصفحة بملء الشاشة: نرشد اللاعب إلى «إضافة إلى الشاشة الرئيسية» ليختفي شريط المتصفح
       if (!document.documentElement.requestFullscreen) n.textContent = 'للعب بملء الشاشة: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية» وافتح اللعبة منها. وأدر الهاتف بالعرض.';
+      if (isIOS) n.textContent = 'الآيفون: «منخفضة» = دقة 720 و«متوسطة» = Full HD (الأثقل). أدر الشاشة بالعرض، وفعّل «إظهار عدد الإطارات» من الإعدادات لقياس الأداء.';
       n.addEventListener('pointerdown', () => n.classList.add('hidden'));
     }
     this.toastT = 0; this.zoneName = ''; this.miniCtx = $('minimap').getContext('2d');
