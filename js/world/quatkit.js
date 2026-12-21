@@ -104,7 +104,7 @@ export async function loadQuatKit(R) {
     const slabAt = (x, y, w) => {
       cube('X_Slab', x, y + 0.06, D / 2 + 0.5, w, 0.14, 1.0);
       cube('X_Rail', x, y + 1.02, D / 2 + 0.96, w, 0.07, 0.07);
-      if (!LOW_DETAIL) for (let u = x - w / 2 + 0.05; u < x + w / 2; u += 0.3) cube('X_Rail', u, y + 0.58, D / 2 + 0.96, 0.04, 0.9, 0.04);
+      if (LOW_DETAIL) cube('X_Rail', x, y + 0.55, D / 2 + 0.96, w, 0.9, 0.04); /* لوح صلب بدل القضبان */ else for (let u = x - w / 2 + 0.05; u < x + w / 2; u += 0.3) cube('X_Rail', u, y + 0.58, D / 2 + 0.96, 0.04, 0.9, 0.04);
       for (const e of [-w / 2 + 0.04, w / 2 - 0.04]) cube('X_Rail', x + e, y + 1.02, D / 2 + 0.5, 0.07, 0.07, 0.95);
     };
     for (let f = 1; f < floors; f++) {
