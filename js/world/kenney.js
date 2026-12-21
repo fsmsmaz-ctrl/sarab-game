@@ -16,6 +16,7 @@ import { loadQuatKit } from './quatkit.js';
 import { addNightGlow } from './nightwin.js';
 import { addWallDetail } from './walldetail.js';
 import { LOW_DETAIL } from '../controls.js';
+import { FOG } from './fogfar.js';
 
 const BASE = CITY_H + CURB_H;
 const DIR = 'assets/models/kenney/';
@@ -259,6 +260,6 @@ export async function applyKenneyDistrict(city, center, radius) {
   const cells = group.children.filter(m => m.isInstancedMesh);
   // للخلية الواحدة (المفصّل والمبسّط) مركز واحد، وإلا اختفى المبنى أو تراكب الشكلان عند حدّ التبديل
   for (const m of cells) m.userData.sc = m.userData.pair ? m.userData.pair.userData.sc : m.boundingSphere.center.clone();
-  const lod = camera => { const cx = camera.position.x, cz = camera.position.z; const NEAR = window.__LN ?? (LOW_DETAIL ? 60 : 180), FAR = window.__LF ?? (LOW_DETAIL ? 520 : 800), SH = LOW_DETAIL ? 100 : 230; /* الوضع الخفيف: التفصيل الثقيل (مئات آلاف الرؤوس للمبنى) قريبًا جدًا فقط */ for (const m of cells) { const c = m.userData.sc, dx = c.x - cx, dz = c.z - cz, d2 = dx * dx + dz * dz, r = m.boundingSphere.radius; const q = m.userData.q; if (q === 'det') m.userData.near = d2 < (m.userData.near ? (NEAR + 15) ** 2 : NEAR * NEAR); m.visible = m.userData.want = d2 < (FAR + r) * (FAR + r) && (q === 'det' ? m.userData.near : q === 'prox' ? !m.userData.pair.userData.near : true); if (q !== 'prox') m.castShadow = d2 < (SH + r) * (SH + r); } };
+  const lod = camera => { const cx = camera.position.x, cz = camera.position.z; const NEAR = window.__LN ?? (LOW_DETAIL ? 45 : 180), FAR = window.__LF ?? (LOW_DETAIL ? 520 : 800), SH = LOW_DETAIL ? 100 : 230; /* الوضع الخفيف: التفصيل الثقيل (مئات آلاف الرؤوس للمبنى) قريبًا جدًا فقط */ for (const m of cells) { const c = m.userData.sc, dx = c.x - cx, dz = c.z - cz, d2 = dx * dx + dz * dz, r = m.boundingSphere.radius; const q = m.userData.q; if (q === 'det') m.userData.near = d2 < (m.userData.near ? (NEAR + 15) ** 2 : NEAR * NEAR); m.visible = m.userData.want = d2 < (Math.min(FAR, FOG.far) + r) ** 2 && (q === 'det' ? m.userData.near : q === 'prox' ? !m.userData.pair.userData.near : true); if (q !== 'prox') m.castShadow = d2 < (SH + r) * (SH + r); } };
   return { group, lod, colliders, count: placements.length, replaced: gone.length };
 }

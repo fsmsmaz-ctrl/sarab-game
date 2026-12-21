@@ -6,10 +6,12 @@
 //    everything for a moment, so a sudden turn finds the world already drawn. Hiding is only a visibility flag: the
 //    meshes stay uploaded on the GPU, so showing them again costs nothing and cannot stutter.
 import * as THREE from 'three';
+import { FOG } from './fogfar.js';
+import { LOW_DETAIL } from '../controls.js';
 
-const KEEP = 85;         // metres around the camera that are always drawn (the sun's shadow box reaches 75 m)
+const KEEP = LOW_DETAIL ? 35 : 85;         // metres around the camera that are always drawn (the sun's shadow box reaches 75 m)
 const FAR = 2000;        // beyond this the fog is opaque anyway
-const BASE_MARGIN = 0.3; // radians added to the half field of view
+const BASE_MARGIN = LOW_DETAIL ? 0.18 : 0.3; // radians added to the half field of view
 const TMP = new THREE.Vector3(), FWD = new THREE.Vector3(), SPH = new THREE.Sphere();
 
 export function createViewCuller(scene, roots) {
@@ -63,7 +65,7 @@ export function createViewCuller(scene, roots) {
     for (const c of cells) {
       const vx = c.x - cx, vz = c.z - cz, d = Math.sqrt(vx * vx + vz * vz);
       let show = true;
-      if (d - c.r > FAR) show = false;
+      if (d - c.r > Math.min(FAR, FOG.far)) show = false;
       else if (!all && d - c.r > KEEP) {
         const cosA = (vx * fx + vz * fz) / d;
         if (cosA < cosLim + 0.0001 || c.r > d * 0.05) {            // خارج المخروط أو خلية كبيرة قريبة: الحساب الدقيق

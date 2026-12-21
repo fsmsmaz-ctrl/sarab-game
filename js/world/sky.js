@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { CloudPanorama } from './clouds.js';
 import { AIR } from './airfog.js';
 import { WIND } from './windsway.js';
+import { FOG } from './fogfar.js';
+import { LOW_DETAIL } from '../controls.js';
 
 const tmp = new THREE.Vector3();
 const smooth = THREE.MathUtils.smoothstep;
@@ -276,7 +278,8 @@ export class SkySystem {
     // fog is the colour of the horizon, so the far land melts into the sky
     const fc = this.fogColor.copy(u.uHorizon.value).lerp(u.uGlow.value, 0.18 * golden * (1 - over));
     this.scene.fog.color.copy(fc);
-    this.scene.fog.density = 0.0008 * w.fog;
+    this.scene.fog.density = 0.0008 * w.fog * (LOW_DETAIL ? 3 : 1); // الآيفون: ضباب أكثف فيُخفى البعيد مبكرًا ويقل الحمل
+    FOG.far = LOW_DETAIL ? Math.max(170, Math.min(2000, 1.85 / this.scene.fog.density)) : 2000; // حيث يصير الضباب شبه معتم
     // aerial perspective: haze lying on the ground, gold towards a low sun, bluer with distance
     const hz = Math.min(2.2, 0.55 + 0.45 * w.fog);
     AIR[0] = 0.00042 * hz; AIR[1] = 0.011; AIR[2] = (0.25 + 0.95 * golden) * (1 - 0.7 * over) * day; AIR[3] = 0.8 * (1 - over * 0.6);

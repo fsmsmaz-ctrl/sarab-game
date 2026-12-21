@@ -1,5 +1,6 @@
 // Vegetation and street furniture: palms, trees, lamps, traffic lights, beach props, rocks, pier, gas station.
 import * as THREE from 'three';
+import { FOG } from './fogfar.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MODEL_URLS } from '../modelurls.js';
@@ -698,7 +699,7 @@ diffuseColor.rgb *= rc * vec3(0.85, 0.8, 0.76);`);
 export function updateNature(nat, cam, night, t) {
   for (const k of nat.cull) {
     const d = Math.hypot(k.c.x - cam.x, k.c.z - cam.z) - k.r, l = k.o.userData.lod;
-    k.o.visible = d < k.o.userData.maxDist && (!l || (Math.hypot(l.x - cam.x, l.z - cam.z) < (nat.nearLod || NEAR_LOD)) === l.near);
+    k.o.visible = d < k.o.userData.maxDist && d < FOG.far * 0.8 && (!l || (Math.hypot(l.x - cam.x, l.z - cam.z) < (nat.nearLod || NEAR_LOD)) === l.near);
   }
   const lit = THREE.MathUtils.smoothstep(night, 0.25, 0.6);
   nat.lampMat.emissiveIntensity = lit * 3.2;
