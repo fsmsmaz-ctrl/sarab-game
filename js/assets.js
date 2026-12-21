@@ -7,9 +7,10 @@ export const TEX = {
   grass: 'aerial_grass_rock', dry: 'dry_ground_01', rock: 'cliff_side', beach: 'coast_sand_01', desert: 'aerial_sand',
   plaster: 'beige_wall_001', stone: 'white_sandstone_bricks', concrete: 'concrete_wall_004', tiles: 'rectangular_facade_tiles_02',
   roof: 'tarred_gravel', paving: 'hexagonal_concrete_paving', wood: 'weathered_planks', asphalt: 'asphalt_02',
+  pavers: 'concrete_pavers_02', brick: 'brick_pavement_03', cobble: 'cobblestone_pavement', checker: 'checkered_pavement_tiles', // رصف جديد: أرصفة وأرضيات الأزقة
 };
 export const TERRAIN_LAYERS = ['grass', 'dry', 'rock', 'beach', 'desert'];
-export const URBAN_LAYERS = ['plaster', 'stone', 'concrete', 'tiles', 'roof', 'paving', 'wood', 'asphalt'];
+export const URBAN_LAYERS = ['plaster', 'stone', 'concrete', 'tiles', 'roof', 'paving', 'wood', 'asphalt', 'pavers', 'brick', 'cobble', 'checker'];
 export const URBAN = Object.fromEntries(URBAN_LAYERS.map((k, i) => [k, i]));
 
 export const SOUNDS = ['engine_idle', 'engine_high', 'tire_squeal', 'crash_heavy', 'crash_glass', 'impact_light', 'horn', 'door', 'engine_start',

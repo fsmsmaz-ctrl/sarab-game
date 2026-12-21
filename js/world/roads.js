@@ -452,7 +452,20 @@ vec3 Nw = normalize(vWN);
 bool top = Nw.y > 0.6;
 vec2 uv = top ? vWP.xz / ${scale.toFixed(2)} : (abs(Nw.x) > abs(Nw.z) ? vWP.zy : vWP.xy) / ${(scale * 0.6).toFixed(2)};
 float L = top ? ${layerTop}.0 : ${layerSide}.0;
+float pvK = ${pvKind}.0;
+${kerb ? `if (top) { // رصف متنوّع: كل بلوك له رصيف مختلف، وداخل البلوك (الأزقة والساحات) أرضية حجر أو طوب أو بلاط
+  vec2 id0 = floor((vWP.xz - vec2(${X0}.0, ${Z0}.0)) / 130.0), bl0 = mod(vWP.xz - vec2(${X0}.0, ${Z0}.0), 130.0);
+  vec2 de0 = min(bl0 - 7.0, 123.0 - bl0); float e0 = min(de0.x, de0.y);
+  float hb = fract(sin(dot(id0, vec2(12.9898, 78.233))) * 43758.5453), hz = fract(sin(dot(id0, vec2(39.346, 11.135))) * 24634.6345);
+  // تنويع داخل البلوك نفسه: بقع واسعة من كل نوع فلا تكون أرضية البلوك واحدة
+  float hq = fract(sin(dot(floor(vWP.xz / 24.0), vec2(26.651, 91.147))) * 15731.743);
+  if (e0 > 4.0) { float hh = fract(hz + hq * 0.6); L = hh < 0.42 ? ${URBAN.cobble}.0 : hh < 0.78 ? ${URBAN.brick}.0 : ${URBAN.pavers}.0; }
+  else if (hb > 0.72) L = ${URBAN.checker}.0;
+  else if (hb > 0.42) L = ${URBAN.pavers}.0;
+  if (L != ${layerTop}.0) pvK = 3.0;
+}` : ''}
 vec4 a = texture(uAlb, vec3(uv, L));
+${kerb ? `if (top && L != ${layerTop}.0) a.rgb *= vec3(1.5, 1.38, 1.2); // الخامات الجديدة أغمق من لوحة المدينة الرملية: نفتحها ونُدفّئها` : ''}
 uN = texture(uNrm, vec3(uv, L)).xyz * 2.0 - 1.0; uR = a.a;
 ${pvKind === 1 || pvKind === 3 ? `if (top) { // the same texture again, turned and at another scale, so the tile does not repeat\n  mat2 R2 = mat2(0.8, -0.6, 0.6, 0.8); vec2 uv2 = R2 * uv * 0.73 + 0.41;\n  vec4 a2 = texture(uAlb, vec3(uv2, L)); vec3 n2 = texture(uNrm, vec3(uv2, L)).xyz * 2.0 - 1.0; n2.xy = n2.xy * R2;\n  float tm = 0.15 + 0.6 * smoothstep(0.25, 0.75, pvN(vWP.xz / 6.0));\n  a = mix(a, a2, tm); uN = normalize(mix(uN, n2, tm)); uR = a.a;\n}` : ''}
 diffuseColor.rgb *= a.rgb * vec3(${tint.map(v => v.toFixed(3)).join(',')});
@@ -491,7 +504,7 @@ ${kerb ? `if (top) { // city sidewalks: pale kerb stones, a tactile strip, storm
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.08, 1.0) + 0.02, smoothstep(0.78, 1.0, fy) * 0.6);
   uR = mix(uR, 0.95, max(scrape, j2));
 }` : ''}
-${pvKind >= 0 ? `if (top) { vec2 pvT = vec2(0.0); vec3 pc = diffuseColor.rgb; pvApply(vWP, ${pvKind}.0, pvEdge, vWP.xz / ${scale.toFixed(2)}, uWet[0].x, pc, uR, pvT, sarMetal); diffuseColor.rgb = pc; uN = normalize(uN + vec3(pvT.x, -pvT.y, 0.0)); }` : ''}`)
+${pvKind >= 0 ? `if (top) { vec2 pvT = vec2(0.0); vec3 pc = diffuseColor.rgb; pvApply(vWP, pvK, pvEdge, vWP.xz / ${scale.toFixed(2)}, uWet[0].x, pc, uR, pvT, sarMetal); diffuseColor.rgb = pc; uN = normalize(uN + vec3(pvT.x, -pvT.y, 0.0)); }` : ''}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = uR;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = sarMetal;')
       .replace('#include <normal_fragment_maps>', `{
