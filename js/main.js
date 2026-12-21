@@ -588,7 +588,7 @@ async function boot() {
     root.traverse(o => { o.matrixAutoUpdate = false; o.matrixWorldAutoUpdate = false; });
   }
   // hide what the camera cannot see (behind it, or lost in the fog) and widen the view when it turns or jumps
-  const culler = createViewCuller(scene, staticRoots);
+  const culler = createViewCuller(scene, staticRoots); let cullAcc = 0, cullTick = 0;
   const viewDir = new THREE.Vector3();
   window.__dbg.culler = culler; window.__dbg.breakables = breakables; window.__dbg.rails = rails;
   ui.hideBuild(); ui.clickToPlay(true);
@@ -751,7 +751,7 @@ async function boot() {
     facade.userData.uniforms.uNight.value = sky.night;
     NIGHT.value = THREE.MathUtils.smoothstep(sky.night, 0.2, 0.7);
     updateNature(nature, camera.position, sky.night, gameT);
-    culler.update(dt, camera);
+    cullAcc += dt; if (!LOW_DETAIL || (cullTick++ & 1) === 0) { culler.update(cullAcc, camera); cullAcc = 0; } // الآيفون: قاطع الرؤية (٥ آلاف خلية) مرة كل إطارين
     // the cars' reflections: one face of the probe per frame, less often on a struggling machine
     if (probe) culler.around(f.x, f.z, 180, () => probe.update(f, gov.level >= 4 ? 8 : gov.level >= 2 ? 4 : 2));
     updateShops(shops, f, dt, audio); updateHouses(houses, f, dt, audio);

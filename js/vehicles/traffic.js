@@ -6,6 +6,7 @@ import { CAR_MODELS } from './realcars.js';
 import { Vehicle, obbVsObb, collideStatic } from './physics.js';
 import { signalState } from '../world/nature.js';
 import { mulberry32 } from '../util/noise.js';
+import { LOW_DETAIL } from '../controls.js';
 
 // ---------------- lane graph ----------------
 function polyLen(p) { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z); return L; }
@@ -158,7 +159,7 @@ export class CarSystem {
     this.cats = {}; for (const [m, c] of Object.entries(CAR_MODELS)) (this.cats[c] ||= []).push(m);
     this.R = mulberry32(777);
     this.cars = []; this.nextId = 1;
-    this.maxAI = [28, 45, 65, 80][quality] ?? 45;
+    this.maxAI = Math.round(([28, 45, 65, 80][quality] ?? 45) * (LOW_DETAIL ? 0.6 : 1)); // الآيفون: سيارات أقل (كل سيارة ذكية ≈ ٠٫١ مللي ثانية على الحاسوب وأضعافها على الهاتف)
     this.nearD = [30, 45, 65, 95][quality] ?? 45;
     // per model: full-detail body + wheels for near cars (with shadows), simplified ones for the rest
     this.meshes = {};
@@ -557,8 +558,10 @@ export class CarSystem {
 
   // spatial hash of everything that drives or stands on roads
   rebuildGrid(extra) {
+    const pool = this.gridPool || (this.gridPool = []); // نعيد استعمال المصفوفات بدل إنشاء المئات كل إطار (أقل قمامة وتقطيعًا)
+    for (const a of this.grid.values()) { a.length = 0; pool.push(a); }
     this.grid.clear();
-    const add = (o, x, z) => { const k = Math.floor(x / 24) * 4099 + Math.floor(z / 24); let a = this.grid.get(k); if (!a) this.grid.set(k, a = []); a.push(o); };
+    const add = (o, x, z) => { const k = Math.floor(x / 24) * 4099 + Math.floor(z / 24); let a = this.grid.get(k); if (!a) this.grid.set(k, a = pool.pop() || []); a.push(o); };
     for (const c of this.cars) add(c, c.pos.x, c.pos.z);
     for (const o of extra) add(o, o.x, o.z);
   }
