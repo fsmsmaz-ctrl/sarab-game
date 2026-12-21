@@ -98,7 +98,7 @@ async function boot() {
   if (light) enableLightShading(); // قبل ترجمة أي خامة
   installWetShading();
   installAirFog(); // aerial perspective: ground haze and sun-side scattering, added to the fog (before any material is built)
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: Q === 0, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: Q === 0 || isIOS, powerPreference: 'high-performance' }); // الآيفون بلا معالج لاحق: تنعيم الحواف من العتاد نفسه في كل الجودات
   // الهاتف قد يسحب سياق العرض عند ضغط الذاكرة: نعيد التحميل بجودة أدنى بدل شاشة سوداء مجمّدة
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
@@ -169,7 +169,7 @@ async function boot() {
   scene.add(buildLots(city.blocks, asphaltMat));
   const parkingGroup = buildParking(city.parking, asphaltMat); scene.add(parkingGroup);
   const corniche = buildCorniche(world.net.corniche, urban, URBAN); scene.add(corniche.group);
-  scene.add(buildVillageMeshes(villages, pavingMat, asphaltMat));
+  scene.add(buildVillageMeshes(villages, createUrbanMaterial(urban, URBAN.cobble, URBAN.cobble, 2.5, [1.5, 1.38, 1.2]), asphaltMat)); // ساحات القرى بحجر مرصوف
   scene.add(buildWadiMeshes(wadi));
   const facade = createFacadeMaterial(urban, noise);
   scene.add(buildCityMeshes(city, facade));

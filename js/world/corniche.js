@@ -60,7 +60,7 @@ export function buildCorniche(line, urban, URBAN) {
   const paving = createUrbanMaterial(urban, URBAN.paving, URBAN.paving, 1.8, [1.22, 1.04, 0.82]); // حجر رملي دافئ
   const border = createUrbanMaterial(urban, URBAN.concrete, URBAN.concrete, 2.0, [1.25, 1.2, 1.1]);
   const wall = createUrbanMaterial(urban, URBAN.concrete, URBAN.concrete, 2.4, [1.05, 0.95, 0.8]);
-  const band = createUrbanMaterial(urban, URBAN.paving, URBAN.paving, 1.2, [0.72, 0.5, 0.4]); // شريط زخرفي طوبي
+  const band = createUrbanMaterial(urban, URBAN.brick, URBAN.paving, 2.0, [1.25, 0.95, 0.8]); // شريط زخرفي من طوب
   for (const m of [paving, border, wall, band]) m.side = THREE.DoubleSide;
   const railMat = new THREE.MeshStandardMaterial({ color: 0x2f3b45, roughness: 0.45, metalness: 0.6 });
   const a = line.hw + 0.1, b = line.hw + line.width, mid = (a + b) / 2;
