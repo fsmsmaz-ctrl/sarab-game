@@ -72,7 +72,7 @@ export async function loadQuatKit(R) {
       const len = si % 2 ? bz : bx, dist = si % 2 ? W / 2 : D / 2, nx = Math.sin(yaw), nz = Math.cos(yaw), tx = Math.cos(yaw), tz = -Math.sin(yaw);
       const plain = [], layout = []; // the same column pattern on every upper floor: single bays and 4 m double bays
       for (let k = 0; k < len; k++) plain[k] = R() < (style === 'metal' ? 0.06 : 0.12);
-      for (let k = 0; k < len;) { const two = style !== 'trim' && k + 1 < len && R() < 0.2; layout.push({ k, span: two ? 2 : 1 }); k += two ? 2 : 1; }
+      for (let k = 0; k < len;) { const two = style !== 'trim' && k + 1 < len && R() < 0.2 && !LOW_DETAIL; /* الآيفون: بلا نوافذ مزدوجة (٥٠٠–٨٠٠ مثلث للنافذة) */ layout.push({ k, span: two ? 2 : 1 }); k += two ? 2 : 1; }
       const door = si === 0 ? Math.floor(len / 2) : -1;
       for (let f = 0; f < floors; f++) {
         bucket = f === 0 ? byGround : byMat;
@@ -88,7 +88,7 @@ export async function loadQuatKit(R) {
           const u = -len + 1 + 2 * k + (span === 2 ? 1 : 0);
           const name = span === 2 ? (style === 'metal' ? 'Metal_Window' : k % 4 === 0 ? 'Brick_Inset_Window' : 'Brick_RedWhite_DoubleWindow')
             : style === 'metal' ? (plain[k] ? 'Trim_Plain_3' : 'Metal_FullWindow')
-            : style === 'trim' ? (plain[k] ? 'Trim_Plain_3' : (k % 5 === 4 ? 'Brick_Window_Square_Single' : 'Trim_Window'))
+            : style === 'trim' ? (plain[k] ? 'Trim_Plain_3' : (LOW_DETAIL || k % 5 === 4 ? 'Brick_Window_Square_Single' : 'Trim_Window'))
             : (plain[k] ? 'Brick_Plain_3' : 'Brick_Window_Square_Single');
           add(name, nx * dist + tx * u, f * 3, nz * dist + tz * u, yaw);
         }
@@ -104,7 +104,7 @@ export async function loadQuatKit(R) {
     const slabAt = (x, y, w) => {
       cube('X_Slab', x, y + 0.06, D / 2 + 0.5, w, 0.14, 1.0);
       cube('X_Rail', x, y + 1.02, D / 2 + 0.96, w, 0.07, 0.07);
-      for (let u = x - w / 2 + 0.05; u < x + w / 2; u += 0.3) cube('X_Rail', u, y + 0.58, D / 2 + 0.96, 0.04, 0.9, 0.04);
+      if (!LOW_DETAIL) for (let u = x - w / 2 + 0.05; u < x + w / 2; u += 0.3) cube('X_Rail', u, y + 0.58, D / 2 + 0.96, 0.04, 0.9, 0.04);
       for (const e of [-w / 2 + 0.04, w / 2 - 0.04]) cube('X_Rail', x + e, y + 1.02, D / 2 + 0.5, 0.07, 0.07, 0.95);
     };
     for (let f = 1; f < floors; f++) {
