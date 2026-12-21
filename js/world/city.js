@@ -417,7 +417,7 @@ export function buildAlleyProps(props) {
   const bagG = (() => { // lumpy plastic sack with a tied neck
     const g = new THREE.IcosahedronGeometry(0.3, 1), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const n = 1 + 0.12 * Math.sin(x * 17 + z * 9) * Math.cos(y * 13 + x * 5); p.setXYZ(i, x * n * 1.05, Math.max(-0.2, y * n * 0.82), z * n); }
-    g.computeVertexNormals(); const out = mergeGeometries([g, new THREE.ConeGeometry(0.06, 0.16, 6).translate(0, 0.3, 0).toNonIndexed()].map(noUv)); out.translate(0, 0.2, 0); return out;
+    g.computeVertexNormals(); const out = mergeGeometries([g, new THREE.ConeGeometry(0.05, 0.08, 6).translate(0, 0.27, 0).toNonIndexed()].map(noUv)); out.translate(0, 0.2, 0); return out;
   })();
   const boxG = mergeGeometries([new THREE.BoxGeometry(0.5, 0.4, 0.42).translate(0, 0.2, 0), new THREE.BoxGeometry(0.08, 0.402, 0.425).translate(0, 0.2, 0)]);
   const pal = mergeGeometries([...[-0.5, -0.17, 0.17, 0.5].map(x => new THREE.BoxGeometry(0.1, 1.2, 0.02).translate(x, 0, 0.06)), ...[-0.5, 0, 0.5].map(y => new THREE.BoxGeometry(1.2, 0.1, 0.1).translate(0, y, 0))]);
