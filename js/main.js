@@ -107,7 +107,7 @@ async function boot() {
   });
   // render-resolution ceiling per quality; «فائقة» goes to the screen's native density and, on a smaller screen,
   // supersamples up to a 4K-wide image (3840 px), then the dynamic resolution below keeps the frame rate
-  const prCap = () => Q === 3 ? Math.min(2.5, Math.max(devicePixelRatio, 3840 / Math.max(innerWidth, innerHeight))) : Math.min(devicePixelRatio, isIOS ? Math.max(1, 1 * [720, 1080, 1080][Q] / Math.max(1, Math.min(innerWidth, innerHeight))) : [1, 1.25, isTouch ? 2 : 1.6][Q]);
+  const prCap = () => Q === 3 ? Math.min(2.5, Math.max(devicePixelRatio, 3840 / Math.max(innerWidth, innerHeight))) : Math.min(devicePixelRatio, isIOS ? Math.max(1, 1 * [720, 900, 900][Q] / Math.max(1, Math.min(innerWidth, innerHeight))) : [1, 1.25, isTouch ? 2 : 1.6][Q]);
   renderer.setPixelRatio(prCap());
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -320,7 +320,7 @@ async function boot() {
   const defs = await loadCharacters(assets);
   const player = new Player(defs[settings.char] || defs.michelle, scene, ground, statics);
   player.terrain = surfaces;
-  const peds = new Peds(defs, scene, city, ground, [8, 16, 24, 32][Q]);
+  const peds = new Peds(defs, scene, city, ground, isIOS ? 5 : [8, 16, 24, 32][Q]);
   peds.prewarm();
   buildLampMap(nature.lampsAll, city.buildings.map(b => ({ ...b, baseY: null })), [{ x: gas.pad.x, z: gas.pad.z, y: gas.y, r: 34, k: 1.2 }]);
 

@@ -57,7 +57,7 @@ export class UI {
       const n = $('mobileNote'); n.classList.remove('hidden');
       // الآيفون لا يسمح للصفحة بملء الشاشة: نرشد اللاعب إلى «إضافة إلى الشاشة الرئيسية» ليختفي شريط المتصفح
       if (!document.documentElement.requestFullscreen) n.textContent = 'للعب بملء الشاشة: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية» وافتح اللعبة منها. وأدر الهاتف بالعرض.';
-      if (isIOS) n.textContent = 'الآيفون: «منخفضة» = دقة 720 و«متوسطة» = Full HD (الأثقل). أدر الشاشة بالعرض، وفعّل «إظهار عدد الإطارات» من الإعدادات لقياس الأداء.';
+      if (isIOS) n.textContent = 'الآيفون: «منخفضة» = دقة 720 و«متوسطة» = دقة 900 (أوضح وأثقل). أدر الشاشة بالعرض، وفعّل «إظهار عدد الإطارات» من الإعدادات لقياس الأداء.';
       n.addEventListener('pointerdown', () => n.classList.add('hidden'));
     }
     this.toastT = 0; this.zoneName = ''; this.miniCtx = $('minimap').getContext('2d');

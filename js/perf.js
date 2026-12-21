@@ -57,6 +57,7 @@ export function createGovernor({ pinPr, renderer, quality, prCap, resize, ao, bl
       } else good = 0;
     },
   };
+  if (isIOS && level < 2) level = 2; // الآيفون: نبدأ بدقة أخف قليلًا بدل المرور بإطارات منخفضة أول ثوانٍ
   api.set(level);
   return api;
 }

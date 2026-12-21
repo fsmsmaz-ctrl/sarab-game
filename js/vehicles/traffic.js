@@ -159,7 +159,7 @@ export class CarSystem {
     this.cats = {}; for (const [m, c] of Object.entries(CAR_MODELS)) (this.cats[c] ||= []).push(m);
     this.R = mulberry32(777);
     this.cars = []; this.nextId = 1;
-    this.maxAI = Math.round(([28, 45, 65, 80][quality] ?? 45) * (LOW_DETAIL ? 0.6 : 1)); // الآيفون: سيارات أقل (كل سيارة ذكية ≈ ٠٫١ مللي ثانية على الحاسوب وأضعافها على الهاتف)
+    this.maxAI = Math.round(([28, 45, 65, 80][quality] ?? 45) * (LOW_DETAIL ? 0.45 : 1)); // الآيفون: سيارات أقل (كل سيارة ذكية ≈ ٠٫١ مللي ثانية على الحاسوب وأضعافها على الهاتف)
     this.nearD = [30, 45, 65, 95][quality] ?? 45;
     // per model: full-detail body + wheels for near cars (with shadows), simplified ones for the rest
     this.meshes = {};
