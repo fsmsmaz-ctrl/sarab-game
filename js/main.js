@@ -35,6 +35,7 @@ import { paintSand } from './world/sandtex.js';
 import { buildStopSigns, buildRoads, createRoadMaterial, createUrbanMaterial, buildSlabs, buildLots } from './world/roads.js';
 import { buildGuardrails } from './world/guardrails.js';
 import { createBreakables } from './world/breakables.js';
+import { buildFort } from './world/fort.js';
 import { buildCorniche, cornicheSurface, cornicheAt, offsetPoint } from './world/corniche.js';
 import { Grass } from './world/grass.js';
 import { createGovernor } from './perf.js';
@@ -197,6 +198,7 @@ async function boot() {
   const statics = new StaticWorld(16);
   for (const c of city.colliders) statics.addBox(c.x0, c.z0, c.x1, c.z1, c.y1, c.y0);
   for (const c of corniche.colliders) statics.addCircle(c.x, c.z, c.r, c.y1);
+  { const fb = city.blocks.find(b => b.fort); if (fb) { const fort = buildFort(fb.fort.x, fb.fort.z, urban, URBAN); scene.add(fort.group); for (const c of fort.boxes) statics.addBox(c.x0, c.z0, c.x1, c.z1, c.y1); for (const c of fort.circles) statics.addCircle(c.x, c.z, c.r, c.y1); window.__fort = fb.fort; } }
   for (const w of villages.walls) statics.addBox(w.x0, w.z0, w.x1, w.z1, w.y1);
   for (const r of wadi.rocks) if (r.sc > 0.95) statics.addCircle(r.x, r.z, r.sc * 0.8, r.y + r.sc * 0.6);
   const shops = buildShops(city); if (isTouch && Q < 2) shops.leafR2 = 75 * 75; scene.add(shops.group); // walk-in shops with automatic doors

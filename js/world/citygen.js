@@ -26,10 +26,11 @@ const BLOCKS_VALID = new Uint8Array((NI - 1) * (NJ - 1));
 
 const WALL = { plaster: 0, stone: 1, concrete: 2, tiles: 3 };
 const TINTS = {
-  plaster: [[0.96, 0.93, 0.86], [0.93, 0.86, 0.74], [0.98, 0.97, 0.94], [0.88, 0.80, 0.68], [0.95, 0.90, 0.80], [0.84, 0.86, 0.88], [0.92, 0.83, 0.72]],
-  stone: [[1, 0.97, 0.9], [0.95, 0.9, 0.82], [0.9, 0.86, 0.8]],
-  concrete: [[0.85, 0.85, 0.85], [0.95, 0.93, 0.9], [0.75, 0.76, 0.78]],
-  tiles: [[1, 1, 1], [0.9, 0.95, 1.0], [0.85, 0.8, 0.75]],
+  // ألوان عمانية/خليجية: أبيض مجصّص وكريمي ورملي ومغرة (بلا رمادي بارد)
+  plaster: [[0.99, 0.96, 0.9], [0.95, 0.88, 0.76], [1, 0.98, 0.94], [0.9, 0.8, 0.64], [0.97, 0.92, 0.82], [0.93, 0.87, 0.78], [0.93, 0.83, 0.68]],
+  stone: [[1, 0.97, 0.9], [0.95, 0.9, 0.82], [0.92, 0.84, 0.72]],
+  concrete: [[0.97, 0.93, 0.85], [0.98, 0.95, 0.9], [0.9, 0.82, 0.7]],
+  tiles: [[1, 0.98, 0.94], [0.97, 0.93, 0.86], [0.92, 0.84, 0.74]],
 };
 const GLASS = [[0.30, 0.45, 0.55], [0.25, 0.38, 0.35], [0.45, 0.42, 0.38], [0.35, 0.40, 0.48], [0.22, 0.30, 0.42], [0.55, 0.58, 0.6]];
 
@@ -54,7 +55,7 @@ export function generateCity() {
   for (let j = 0; j < NJ - 1; j++) for (let i = 0; i < NI - 1; i++) if (BLOCKS_VALID[i * (NJ - 1) + j]) { westmost.set(j, i); break; }
 
   // (block j counts from the northern row at z = -780; the new outer districts get their own parks, mosques and car parks)
-  const specials = new Map([['8,8', 'park'], ['3,3', 'park'], ['6,9', 'mosque'], ['9,4', 'mosque'], ['10,7', 'parking'], ['4,8', 'park'], ['7,2', 'parking'], ['10,10', 'park'],
+  const specials = new Map([['8,8', 'park'], ['3,3', 'park'], ['6,9', 'mosque'], ['9,4', 'mosque'], ['10,7', 'parking'], ['4,8', 'park'], ['7,2', 'fort'], ['10,10', 'park'],
     ['12,8', 'park'], ['12,3', 'mosque'], ['11,12', 'mosque'], ['5,12', 'park'], ['2,13', 'parking'], ['8,13', 'park'], ['5,0', 'park'], ['11,0', 'parking']]);
 
   // حديقتان في الحلقة الوسطى من المدينة، بينهما مربّعان على الأقل (كانتا مربّعي محلات)
@@ -127,6 +128,7 @@ export function generateCity() {
       block.park = { x0: ix0, z0: iz0, x1: ix1, z1: iz1 };
       continue;
     }
+    if (kind === 'fort') { block.fort = { x: cx, z: cz }; continue; } // قلعة عمانية تُبنى في fort.js
     if (kind === 'parking') {
       block.lot = { x0: ix0, z0: iz0, x1: ix1, z1: iz1 };
       for (let row = 0; row < 4; row++) for (let k = 0; k < 14; k++) {

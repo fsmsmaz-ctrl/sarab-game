@@ -26,7 +26,8 @@ const TOWERS = ['building-skyscraper-a', 'building-skyscraper-b', 'building-skys
 const HOUSES = 'abcdefghijklmnopqrstu'.split('').map(c => 'building-type-' + c);
 // wall tints: sand, cream, ochre, pale plaster, clay (sRGB)
 const TINTS = [0xdccfae, 0xe9dfc6, 0xcdb48a, 0xefe7d6, 0xd2bd9a, 0xc4a77c, 0xe4d6b8, 0xd9c2a0, 0xe8e2d6, 0xcaa98a,
-  0xf4f4f0, 0xb4c6d4, 0xbccbae, 0xd99f84, 0xe3bf6a, 0xd8b0ac, 0xaaa9a4, 0xb98a68, 0x9fbfbb, 0xf0dcb8].map(h => new THREE.Color(h));
+  // لوحة عمانية/خليجية: أبيض مجصّص وكريمي ورملي ومغرة وطين محروق (بلا أزرق وأخضر ووردي)
+  0xf6f2ea, 0xf1e8d4, 0xe6d6b4, 0xdcc69a, 0xcfae7e, 0xbf9567, 0xe8c78f, 0xefe3cc, 0xf3ebdc, 0xd5b78e].map(h => new THREE.Color(h));
 
 async function loadModels(names) {
   const out = new Map(), loaders = {};
@@ -84,7 +85,7 @@ function tintMaterial(src) {
 }
 
 export async function applyKenneyDistrict(city, center, radius) {
-  const near = city.blocks.filter(b => !b.park && !b.lot && !b.mosque && !b.shops && Math.hypot((b.x0 + b.x1) / 2 - center.x, (b.z0 + b.z1) / 2 - center.z) < radius);
+  const near = city.blocks.filter(b => !b.park && !b.lot && !b.mosque && !b.fort && !b.shops && Math.hypot((b.x0 + b.x1) / 2 - center.x, (b.z0 + b.z1) / 2 - center.z) < radius);
   const lots = new Set(), gone = [], village = [];
   for (const b of city.buildings) {
     const t = b.tiers[0];
