@@ -9,10 +9,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { loadQuatKit } from './quatkit.js';
 import { mulberry32 } from '../util/noise.js';
 import { CITY_H, CURB_H } from './worldgen.js';
 import { MODEL_URLS } from '../modelurls.js';
-import { loadQuatKit } from './quatkit.js';
 import { addNightGlow } from './nightwin.js';
 import { addWallDetail } from './walldetail.js';
 import { LOW_DETAIL } from '../controls.js';
@@ -136,7 +136,7 @@ export async function applyKenneyDistrict(city, center, radius) {
   const village_ = () => { // outlying village houses: one model per old footprint, at the old building's ground height
     for (const b of village) {
       const t = b.tiers[0], fw = t.x1 - t.x0, fd = t.z1 - t.z0, lowrise = (b.height || t.h1) < 10;
-      const name = pick(lowrise ? HOUSES : COMMERCIAL.slice(0, 5)), m = models.get(name); if (!m) continue;
+      const name = pick(HOUSES), m = models.get(name); if (!m) continue; // بلا مباني كيني التجارية (إطارات مستديرة) بطلب المستخدم
       const alongX = fw >= fd, yaw = (alongX ? 0 : Math.PI / 2) + (R() < 0.5 ? Math.PI : 0), sc = Math.max(7.5, Math.min(11.5, (alongX ? fw : fd) / m.w));
       put(name, (t.x0 + t.x1) / 2, (t.z0 + t.z1) / 2, yaw, sc, TINTS[Math.floor(R() * TINTS.length)], b.base);
     }
@@ -166,7 +166,7 @@ export async function applyKenneyDistrict(city, center, radius) {
         for (let guard = 0; guard < 30 && cur < s.a1 - 4; guard++) {
           const tallPick = !house && ring === 0 && R() < 0.1;
           const front = ring === 0 && !house && !tallPick && QLOW.length > 0; // واجهة الشارع: دورها الأرضي يُدخل
-          const useQ = front || (!tallPick && QLOW.length && R() < (house ? 0 : 0.5));
+          const useQ = front || (!tallPick && QLOW.length && !house); // كل مباني المدينة من حزمة المباني الرملية؛ التجارية ذات الإطارات المستديرة محذوفة
           const name = tallPick ? pick(TOWERS.slice(0, 5)) : useQ ? pick(ring > 0 || (tower && R() < 0.35) ? QTALL : QLOW) : pick(pool), m = models.get(name); if (!m) continue;
           const sc2 = tallPick ? 6.5 + R() * 1.5 : isQ(name) ? 0.96 + R() * 0.1 : sc, w = house ? Math.max(8.5, m.w * sc2) : m.w * sc2;
           if (cur + w > s.a1) { if (s.a1 - cur < 5.5) break; continue; }
