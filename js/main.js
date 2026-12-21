@@ -1,6 +1,7 @@
 // سراب — open-world browser game. Boot: menu + asset download → world build → game loop.
 import * as THREE from 'three';
 import { memFree, sweep } from './memfree.js';
+import { createDiag } from './diag.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -589,6 +590,7 @@ async function boot() {
   }
   // hide what the camera cannot see (behind it, or lost in the fog) and widen the view when it turns or jumps
   const culler = createViewCuller(scene, staticRoots); let cullAcc = 0, cullTick = 0;
+  const diag = createDiag({ scene, renderer, kenney, nature, cars, grass }); let tLoop = 0, dUpd = 0, dRen = 0, dN = 0, lastCalls = 0, lastTris = 0;
   const viewDir = new THREE.Vector3();
   window.__dbg.culler = culler; window.__dbg.breakables = breakables; window.__dbg.rails = rails;
   ui.hideBuild(); ui.clickToPlay(true);
@@ -602,12 +604,13 @@ async function boot() {
 
   const obstacles = [];
   renderer.setAnimationLoop(() => {
-    fitView();
+    tLoop = performance.now(); fitView();
     const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05); sampleHz(rawDt);
+    lastCalls = renderer.info.render.calls; lastTris = renderer.info.render.triangles; // نقرأ أرقام الإطار السابق قبل التصفير (كانت تظهر صفرًا)
     renderer.info.reset();
     if (playing && !paused) gov.sample(rawDt, refreshHz()); // حاكم الأداء (js/perf.js)
     gov.frame();
-    fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fpsShow = Math.round(fpsN / fpsAcc) + ' FPS • ×' + renderer.getPixelRatio().toFixed(2) + ' • ' + renderer.info.render.calls + ' draw • ' + (renderer.info.render.triangles / 1e6).toFixed(2) + 'M tri'; fpsAcc = 0; fpsN = 0; }
+    fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fpsShow = Math.round(fpsN / fpsAcc) + ' FPS • ×' + renderer.getPixelRatio().toFixed(2) + ' • ' + lastCalls + ' draw • ' + (lastTris / 1e6).toFixed(2) + 'M tri' + (dN ? ' • تحديث ' + (dUpd / dN).toFixed(1) + ' • رسم ' + (dRen / dN).toFixed(1) + ' مل.ث' : ''); fpsAcc = 0; fpsN = 0; dUpd = dRen = dN = 0; diag.show(isIOS && settings.fps); }
     ui.fps(settings.fps, fpsShow);
     if (paused) {
       if (!playing) rig.update(0, input, settings.sens, { car: null, player }, settings.inv);
@@ -693,7 +696,7 @@ async function boot() {
     const tctx = { view, time: gameT, focus: f, obstacles, inCity: m.city > 0.3, camDir: { x: Math.sin(rig.yaw), z: Math.cos(rig.yaw) }, camPos: camera.position, night: sky.night, initial: firstTraffic };
     if (firstTraffic) { for (let k = 0; k < 30; k++) cars.update(0.0005, tctx); firstTraffic = false; tctx.initial = false; }
     parkingLife.update(dt, f, firstPark); firstPark = false;
-    cars.update(dt, tctx);
+    if (!diag.st.nosim) cars.update(dt, tctx);
     // السائق يُجلَّس بعد تحريك السيارات: كان يُجلَّس على موضعها في الإطار السابق فيظهر خارجها عند السرعة والدرفت
     if (player.state === 'car') player.sit(0);
     boarding.update(dt, st);
@@ -718,7 +721,7 @@ async function boot() {
       if (!(e.depth > 0)) { if (splashed) audio.splash(e.land ? 0.45 : 0.13 + Math.min(0.12, e.speed * 0.02), e.land ? 0.8 : 1.15); else if (WET[0] > 0.3) audio.splash(0.05 * WET[0], 1.7); }
       if (e.depth > 0) audio.splash(e.land ? 0.7 : 0.22 + Math.min(0.2, e.speed * 0.03), e.land ? 0.7 : 1);
     }
-    peds.update(dt, f, cars.cars, cars.events);
+    if (!diag.st.nosim) peds.update(dt, f, cars.cars, cars.events);
     // ---- events (crashes, horns)
     for (const e of cars.events) {
       if (e.type === 'glass') { audio.play('crash_glass', 0.9, 0.95 + Math.random() * 0.15, { x: e.x, y: f.y + 1, z: e.z }); continue; }
@@ -820,7 +823,7 @@ async function boot() {
     render();
     input.endFrame();
   });
-  function render() { if (composer) composer.render(); else renderer.render(scene, camera); }
+  function render() { const a = performance.now(); dUpd += a - tLoop; if (composer) composer.render(); else renderer.render(scene, camera); dRen += performance.now() - a; dN++; }
 }
 
 // الغرف المجوّفة تكشف ما كان مدفونًا داخل المباني المصمتة: نزيله قبل بناء المواقف والمصادمات
