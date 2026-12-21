@@ -112,6 +112,7 @@ async function boot() {
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.info.autoReset = false;
+  if (isIOS) renderer.shadowMap.type = THREE.PCFSoftShadowMap; // حواف ظلال أنعم بدل التكعّب (خريطة ١٠٢٤ على ١٥٠ م)
   renderer.shadowMap.enabled = !(isIOS && Q < 1); // الآيفون: بلا ظلال في «منخفضة» فقط، و«متوسطة» وما فوقها بظلال — (مرحلة ظلال تعيد رسم مباني الشارع مرة ثانية) — الآيفون في أخف جودة: بلا مرحلة ظلال renderer.shadowMap.type = Q === 0 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.35, 9000); // near plane: less depth flicker far away
