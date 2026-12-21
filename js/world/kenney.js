@@ -267,6 +267,10 @@ export async function applyKenneyDistrict(city, center, radius) {
   { const CS = 24, grid = new Map(), big = colliders.filter(c => c.x1 - c.x0 > 3 && c.z1 - c.z0 > 3 && c.y1 - BASE > 3);
     for (const c of big) for (let i = Math.floor((c.x0 - 9) / CS); i <= Math.floor((c.x1 + 9) / CS); i++) for (let j = Math.floor((c.z0 - 9) / CS); j <= Math.floor((c.z1 + 9) / CS); j++) { const k = i + ',' + j; (grid.get(k) || grid.set(k, []).get(k)).push(c); }
     const cell = (x, z) => grid.get(Math.floor(x / CS) + ',' + Math.floor(z / CS)) || [];
+    // نخيل وأشجار داخل المباني الجديدة تُحذف، وأطباق وأجهزة السطح تُرفع أو تُخفض إلى سطح المبنى الجديد
+    const insideBig = (x, z, m) => cell(x, z).find(c => x > c.x0 - m && x < c.x1 + m && z > c.z0 - m && z < c.z1 + m);
+    for (const k of ['palms', 'trees']) if (city.props[k]) city.props[k] = city.props[k].filter(p => !insideBig(p.x, p.z, 0.3));
+    for (const k of ['acs', 'tanks', 'dishes', 'antennas']) for (const p of city.props[k] || []) { const c = insideBig(p.x, p.z, 0); if (c && Math.abs(p.y - c.y1) > 1.5) p.y = c.y1; }
     const lotsA = [...lots], lotOf = (x, z) => lotsA.some(L => x > L.x0 + 0.4 && x < L.x1 - 0.4 && z > L.z0 + 0.4 && z < L.z1 - 0.4);
     const hsGrid = new Map(); for (const h of city.houses || []) for (let i = Math.floor(h.x0 / CS); i <= Math.floor(h.x1 / CS); i++) for (let j = Math.floor(h.z0 / CS); j <= Math.floor(h.z1 / CS); j++) { const k = i + ',' + j; (hsGrid.get(k) || hsGrid.set(k, []).get(k)).push(h); }
     const inHouse = (x, z) => (hsGrid.get(Math.floor(x / CS) + ',' + Math.floor(z / CS)) || []).some(h => x > h.x0 - 0.3 && x < h.x1 + 0.3 && z > h.z0 - 0.3 && z < h.z1 + 0.3);
@@ -288,6 +292,15 @@ export async function applyKenneyDistrict(city, center, radius) {
       const along = nx ? Math.min(Math.max(it.z, c.z0 + 0.4), c.z1 - 0.4) : Math.min(Math.max(it.x, c.x0 + 0.4), c.x1 - 0.4);
       const x = nx ? (nx > 0 ? c.x1 : c.x0) + nx * off : along, z = nx ? along : (nz > 0 ? c.z1 : c.z0) + nz * off;
       if (!lotOf(x, z) || inHouse(x, z)) continue;
+      // لا حاوية تسد ممرًا ضيقًا: يجب أن يبقى أمامها فراغ يمرّ منه اللاعب
+      if (it.k === 'dumpster' || it.k === 'wheelie' || it.k === 'pallet') {
+        const w = it.k === 'dumpster' ? 0.9 : 0.45, need = it.k === 'dumpster' ? 1.8 : 1.4; let f = 99;
+        for (const o of cell(x, z)) {
+          if (nx) { if (z + w < o.z0 || z - w > o.z1) continue; const d = nx > 0 ? o.x0 - x : x - o.x1; if (d >= -0.01 && d < f) f = d; }
+          else { if (x + w < o.x0 || x - w > o.x1) continue; const d = nz > 0 ? o.z0 - z : z - o.z1; if (d >= -0.01 && d < f) f = d; }
+        }
+        if (f < need) continue;
+      }
       if (cell(x, z).some(o => o !== c && x > o.x0 - 0.3 && x < o.x1 + 0.3 && z > o.z0 - 0.3 && z < o.z1 + 0.3)) continue;
       const q = { ...it, x, z };
       if (it.k === 'dumpster') {
