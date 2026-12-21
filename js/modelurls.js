@@ -85,4 +85,4 @@ const PUBLISHED = {
   'kenney:building-type-u': '/_blob/02327f35178116921a479287fec9e195',
 };
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-export const MODEL_URLS = {}; // الحزمة المستقلة: كل النماذج محلية
+export const MODEL_URLS = {};

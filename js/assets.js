@@ -39,14 +39,14 @@ async function fetchWithProgress(url, onBytes) {
 }
 
 export async function loadAssets(list, sizes, onProgress) {
-  const total = list.reduce((a, f) => a + (sizes[f.sizeKey || f.url] || 200000), 0);
+  let total = list.reduce((a, f) => a + (sizes[f.sizeKey || f.url] || 1000000), 0);
   let got = 0;
   const out = {};
   const queue = list.slice();
   const worker = async () => {
     while (queue.length) {
       const f = queue.shift();
-      const buf = await fetchWithProgress(f.url, b => { got += b; onProgress(Math.min(1, got / total), got, total); });
+      const buf = await fetchWithProgress(f.url, b => { got += b; if (got > total * 0.98) total = Math.ceil(got / 0.98); /* حجم ملف مجهول: لا يتجاوز العداد الإجمالي */ onProgress(Math.min(0.99, got / total), got, total); });
       if (f.type === 'image') out[f.key] = await createImageBitmap(new Blob([buf], { type: 'image/jpeg' }), { imageOrientation: 'flipY' });
       else out[f.key] = buf;
     }

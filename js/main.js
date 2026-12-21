@@ -83,7 +83,7 @@ loadAssets(buildManifest(SMALL), SIZES, (p, got, total) => ui.progress(p, got, t
 
 let audio = null, started = false;
 ui.onStart = () => {
-  if (started || !assets) return; started = true;
+  if (started || !assets) return; started = true; window.__sarabBusy = true;
   if (isTouch) { try { localStorage.setItem('sarab.boot', String(Date.now())); } catch (_) { /* ignore */ } }
   audio = new AudioSys(assets); audio.volume = settings.vol; audio.start(); // inside the click: allowed to create audio
   boot().catch(err => { console.error(err); ui.showBuild('حدث خطأ أثناء بناء العالم: ' + err.message); });

@@ -439,6 +439,26 @@ body.touch .desk-only { display: none; }
 </div></div>
 
 <script type="module" src="./js/main.js"></script>
-<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) addEventListener('sarab-ready', () => navigator.serviceWorker.register('sw.js').catch(() => {}), { once: true });</script>
+<script>
+// التحديث التلقائي: عامل الخدمة يجلب الشيفرة من الشبكة أولًا، وهذا يتحقق من إصدار جديد دوريًا
+(function () {
+  var ok = 'serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].indexOf(location.hostname) >= 0);
+  if (ok) {
+    var had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (had && !window.__sarabBusy) location.reload(); had = true; });
+    addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {}); });
+    addEventListener('sarab-ready', function () { navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage('precache'); }); }, { once: true });
+  }
+  var cur = null;
+  function chk() {
+    fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (cur === null) { cur = j.v; return; }
+      if (j.v !== cur && !window.__sarabBusy) location.reload();
+    }).catch(function () {});
+  }
+  chk(); setInterval(chk, 300000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) chk(); });
+})();
+</script>
 </body>
 </html>
