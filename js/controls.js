@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 // phones / tablets: on-screen stick + buttons, drag anywhere else to look around
-export const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // الآيفون لا يُبلغ عن حجم الذاكرة: نفترضها قليلة
+export const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || new URLSearchParams(location.search).has('ios'); // الآيفون لا يُبلغ عن حجم الذاكرة: نفترضها قليلة
 export const LOW_DETAIL = isIOS || new URLSearchParams(location.search).has('lite'); // بلا الأثاث المصوّر الثقيل (ملايين الرؤوس) ولا النخيل المفصّل
 export const isTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches) || new URLSearchParams(location.search).has('touch');
 

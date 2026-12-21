@@ -8,7 +8,8 @@ const LEVELS = [
   { ao: false, smaa: false, bloom: true,  pr: 0.76, far: 0.6,  half: true },
   { ao: false, smaa: false, bloom: false, pr: 0.62, far: 0.52, half: true },
 ];
-const KEY = 'sarab.perf2';
+import { isIOS } from './controls.js';
+const KEY = 'sarab.perf3';
 
 export function createGovernor({ renderer, quality, prCap, resize, ao, bloom, smaa, nature, grass, shops }) {
   const baseDist = nature.cull.map(k => k.o.userData.maxDist), baseNear = nature.nearLod || 230, baseLeaf = Math.sqrt(shops.leafR2 || 100 * 100);
@@ -29,7 +30,7 @@ export function createGovernor({ renderer, quality, prCap, resize, ao, bloom, sm
       shops.leafR2 = (baseLeaf * L.far) ** 2;
       grass.setThin(L.far * L.far);
       renderer.shadowMap.autoUpdate = !L.half; renderer.shadowMap.needsUpdate = true;
-      const cap = prCap(), pr = Math.max(Math.min(0.6, cap), cap * L.pr);
+      const cap = prCap(), pr = Math.max(Math.min(isIOS ? 1 : 0.6, cap), cap * L.pr);
       if (Math.abs(pr - renderer.getPixelRatio()) > 0.01) resize(pr);
       try { localStorage.setItem(KEY, JSON.stringify({ q: quality, level })); } catch (_) { /* ignore */ }
     },
