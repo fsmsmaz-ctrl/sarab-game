@@ -7,8 +7,12 @@ const LEVELS = [
   { ao: false, smaa: false, bloom: true,  pr: 0.85, far: 0.72, half: true },
   { ao: false, smaa: false, bloom: true,  pr: 0.76, far: 0.6,  half: true },
   { ao: false, smaa: false, bloom: false, pr: 0.62, far: 0.52, half: true },
+  { ao: false, smaa: false, bloom: false, pr: 0.58, far: 0.42, half: true },
+  { ao: false, smaa: false, bloom: false, pr: 0.52, far: 0.34, half: true },
 ];
+const PIN_PR = [1, 1, 0.85, 0.67, 0.67, 0.6, 0.55, 0.5]; // دقة Full HD المثبّتة تنزل بحسب المستوى
 import { isIOS } from './controls.js';
+import { FOG } from './world/fogfar.js';
 const KEY = 'sarab.perf3';
 
 export function createGovernor({ pinPr, renderer, quality, prCap, resize, ao, bloom, smaa, nature, grass, shops }) {
@@ -24,13 +28,13 @@ export function createGovernor({ pinPr, renderer, quality, prCap, resize, ao, bl
       if (ao) ao.occlude = L.ao;
       if (smaa) smaa.enabled = L.smaa;
       if (bloom) bloom.enabled = L.bloom;
-      api.far = L.far;
+      api.far = L.far; FOG.k = isIOS ? Math.min(1, L.far / 0.85 + 0.2) : 1; // الآيفون: مسافة المباني والأشجار تقصر مع المستوى
       nature.cull.forEach((k, i) => { k.o.userData.maxDist = baseDist[i] * L.far; });
       nature.nearLod = baseNear * L.far;
       shops.leafR2 = (baseLeaf * L.far) ** 2;
       grass.setThin(L.far * L.far);
       renderer.shadowMap.autoUpdate = !L.half; renderer.shadowMap.needsUpdate = true;
-      const cap = prCap(), pr = pinPr ? cap * (level >= 3 ? 0.67 : level >= 2 ? 0.85 : 1) : Math.max(Math.min(isIOS ? 1 : 0.6, cap), cap * L.pr); // Full HD تبقى ما دام الأداء جيدًا؛ إن هبط عن ٨٢٪ من الهدف تنزل تدريجيًا حتى ٧٢٠
+      const cap = prCap(), pr = pinPr ? cap * PIN_PR[level] : Math.max(Math.min(isIOS ? 1 : 0.6, cap), cap * L.pr); // Full HD تبقى ما دام الأداء جيدًا؛ إن هبط عن ٨٢٪ من الهدف تنزل تدريجيًا حتى ٧٢٠
       if (Math.abs(pr - renderer.getPixelRatio()) > 0.01) resize(pr);
       try { localStorage.setItem(KEY, JSON.stringify({ q: quality, level })); } catch (_) { /* ignore */ }
     },

@@ -150,7 +150,7 @@ async function boot() {
   const ocean = createOcean(imageTexture(assets.waternormals, false), buildDepthTexture(world.height));
   scene.add(ocean);
   const oasis = buildOasis(heightAt, oasisLevel, ocean.userData.uniforms.uWN.value); scene.add(oasis);
-  const sky = new SkySystem(renderer, scene, { level: isTouch ? Math.min(Q, 1) : Q, shadows: (isIOS ? [0, 1024, 2048, 2048] : isTouch ? [1024, 2048, 3072, 4096] : [1024, 2048, 4096, 4096])[Q] } /* الهاتف: ٣٠٧٢ في «عالية» توفيرًا لذاكرة المعالج الرسومي */);
+  const sky = new SkySystem(renderer, scene, { level: isIOS ? 0 : isTouch ? Math.min(Q, 1) : Q, shadows: (isIOS ? [0, 1024, 2048, 2048] : isTouch ? [1024, 2048, 3072, 4096] : [1024, 2048, 4096, 4096])[Q] } /* الهاتف: ٣٠٧٢ في «عالية» توفيرًا لذاكرة المعالج الرسومي */);
 
   ui.showBuild('بناء المدينة والطرق السريعة'); await frame();
   const urban = buildArrays(assets, URBAN_LAYERS, TEX, renderer); releaseImages(assets, URBAN_LAYERS);
