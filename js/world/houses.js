@@ -6,7 +6,7 @@ import { DOOR } from './kenneydoor.js';
 import { loadFurniture, placeFurniture } from './furniture.js';
 import { LOW_DETAIL } from '../controls.js';
 
-import { OMANI_WALLS } from './villas.js';
+const OMANI_WALLS = [[0.97, 0.94, 0.86], [0.93, 0.86, 0.72], [0.96, 0.96, 0.93], [0.89, 0.79, 0.63], [0.94, 0.89, 0.78]]; // ألوان جدران البيوت: أبيض وكريمي ورملي
 const T = 0.25;                           // سماكة الجدار
 const DW = 1.3, DH = 2.45;                // فتحة الباب
 const SIGN_Y0 = 2.5, SIGN_Y1 = 2.86;      // لافتة المحل: أسفل شرفات الطابق الأعلى
