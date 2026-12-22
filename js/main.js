@@ -73,7 +73,7 @@ const ui = new UI(settings);
 const canvas = document.getElementById('game');
 document.body.classList.toggle('touch', isTouch);
 // الهاتف يحمّل الخامات الكاملة (١٠٢٤) مثل الحاسوب؛ المصغّرة (٥١٢) فقط لجهاز قليل الذاكرة أو بعد خفض الجودة تلقائيًا
-const lowMem = isIOS || (!!navigator.deviceMemory && navigator.deviceMemory <= 3);
+const lowMem = isIOS || isTouch || (!!navigator.deviceMemory && navigator.deviceMemory <= 3); // كل جهاز لمسي يُعامل كقليل الذاكرة
 const SMALL = isTouch && (settings.quality < 2 || lowMem);
 const TEX = SMALL ? 512 : 1024;
 const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));

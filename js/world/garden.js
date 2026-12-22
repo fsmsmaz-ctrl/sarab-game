@@ -57,7 +57,7 @@ transformed *= 1.0 - smoothstep(28.0, 48.0, distance(cameraPosition.xz, (modelMa
   };
   tuftMat.customProgramCacheKey = () => 'tuft';
   const soilMat = std({ color: 0x4a3524, roughness: 1 });
-  const waterNor = tex('waternormals', false); waterNor.repeat.set(3, 3);
+  const waterNor = loader.load('assets/textures/waternormals.jpg'); waterNor.wrapS = waterNor.wrapT = THREE.RepeatWrapping; waterNor.anisotropy = 8; waterNor.repeat.set(3, 3); // لا نسخة مصغّرة لها
   const waterMat = std({ color: 0x2f7f98, roughness: 0.08, metalness: 0.35, normalMap: waterNor, transparent: true, opacity: 0.9 });
   const iron = std({ color: 0x23282c, roughness: 0.55, metalness: 0.6 });
   const bulb = std({ color: 0xfff1cf, roughness: 0.4, emissive: 0xffc879, emissiveIntensity: 0 });
