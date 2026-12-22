@@ -231,6 +231,29 @@ export async function applyKenneyDistrict(city, center, radius) {
   prop(boxGeo, 0xbfc3c4, boxes, e => M4.compose(V.set(e[0], e[1], e[2]), Q.setFromAxisAngle(Y, e[3]), S.set(1, 1, 1)));
   prop(dishGeo, 0xf0f0f0, dishes, e => M4.compose(V.set(e[0], e[1], e[2]), Q.setFromAxisAngle(Y, e[3]), S.set(1, 1, 1)));
 
+  // شرفات الأسطح المسنّنة (سمة العمارة العمانية): لوح رفيع بخامة شفافة يتكرر على كل ضلع، أربعة ألواح لكل مبنى فقط (بلا تكلفة تُذكر)
+  {
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const cx2 = cv.getContext('2d');
+    cx2.fillStyle = '#fff'; cx2.fillRect(0, 34, 128, 30); // قاعدة الحاجز
+    for (let k = 0; k < 2; k++) { const x0 = k * 64 + 12; cx2.beginPath(); cx2.moveTo(x0, 34); cx2.lineTo(x0 + 20, 2); cx2.lineTo(x0 + 40, 34); cx2.closePath(); cx2.fill(); } // شرفتان مثلثتان في كل تكرار
+    const tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 2;
+    const mat = new THREE.MeshStandardMaterial({ map: tx, color: 0xf3e8d0, roughness: 0.95, alphaTest: 0.5, side: THREE.DoubleSide });
+    mat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_INSTANCING\n vMapUv.x *= length(instanceMatrix[0].xyz) / 3.4;\n#endif'); };
+    mat.customProgramCacheKey = () => 'shurfat';
+    const geo = new THREE.PlaneGeometry(1, 1.5).translate(0, 0.75, 0), list = [];
+    for (const p of placements) {
+      const m = models.get(p.name); if (m.pack !== 'quat' || m.busyRoof) continue;
+      const quarter = Math.abs(Math.round(p.yaw / (Math.PI / 2))) % 2 === 1, hw = (quarter ? m.d : m.w) * p.s / 2 - 0.4, hd = (quarter ? m.w : m.d) * p.s / 2 - 0.4, top = p.y + (m.roofY ?? m.h) * p.s - 0.05;
+      if (hw < 2 || hd < 2) continue;
+      list.push([p.x, top, p.z - hd, 0, 2 * hw], [p.x, top, p.z + hd, 0, 2 * hw], [p.x - hw, top, p.z, Math.PI / 2, 2 * hd], [p.x + hw, top, p.z, Math.PI / 2, 2 * hd]);
+    }
+    for (const l of byCell(list, e => e[0], e => e[2], 80).values()) {
+      const im = new THREE.InstancedMesh(geo, mat, l.length);
+      l.forEach((e, i) => im.setMatrixAt(i, M4.compose(V.set(e[0], e[1], e[2]), Q.setFromAxisAngle(Y, e[3]), S.set(e[4], 1, 1))));
+      im.computeBoundingSphere(); group.add(im);
+    }
+  }
+
   const mats = new Map();
   const merged = new Map();
   for (const [name, model] of models) {

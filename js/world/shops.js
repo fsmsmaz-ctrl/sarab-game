@@ -12,14 +12,14 @@ const GROC = 1, TECH = 2, JEW = 3, CLO = 4, PHA = 5, BAK = 6, PER = 7;
 const CH = 3.6;                          // ceiling height inside
 
 export const SHOP_TYPES = {
-  grocery:     { name: 'بقالة الحي',            wall: [0.95, 0.93, 0.85], floor: [0.82, 0.80, 0.74], frame: [0.12, 0.12, 0.13], sign: ['#1b7a3a', '#ffffff'] },
-  supermarket: { name: 'سوبرماركت النخيل',      wall: [0.96, 0.96, 0.94], floor: [0.72, 0.72, 0.70], frame: [0.10, 0.12, 0.14], sign: ['#c8202d', '#ffffff'] },
-  jewelry:     { name: 'مجوهرات الأصالة',       wall: [0.10, 0.12, 0.25], floor: [0.90, 0.88, 0.84], frame: [0.72, 0.55, 0.18], sign: ['#0d1230', '#e9c46a'] },
+  grocery:     { name: 'بقالة الحيل',            wall: [0.95, 0.93, 0.85], floor: [0.82, 0.80, 0.74], frame: [0.12, 0.12, 0.13], sign: ['#1b7a3a', '#ffffff'] },
+  supermarket: { name: 'مركز لولو الشرقية',      wall: [0.96, 0.96, 0.94], floor: [0.72, 0.72, 0.70], frame: [0.10, 0.12, 0.14], sign: ['#c8202d', '#ffffff'] },
+  jewelry:     { name: 'فضيات وخناجر عُمان',       wall: [0.10, 0.12, 0.25], floor: [0.90, 0.88, 0.84], frame: [0.72, 0.55, 0.18], sign: ['#0d1230', '#e9c46a'] },
   phones:      { name: 'عالم الجوالات',         wall: [0.92, 0.94, 0.97], floor: [0.80, 0.82, 0.85], frame: [0.10, 0.10, 0.12], sign: ['#0a4fa8', '#ffffff'] },
   pharmacy:    { name: 'صيدلية الشفاء',         wall: [0.93, 0.97, 0.94], floor: [0.85, 0.90, 0.86], frame: [0.12, 0.45, 0.25], sign: ['#ffffff', '#12894a'] },
-  bakery:      { name: 'مخبز وحلويات السراب',   wall: [0.95, 0.85, 0.70], floor: [0.60, 0.45, 0.32], frame: [0.35, 0.2, 0.1],   sign: ['#7a3e12', '#ffe9b8'] },
-  perfume:     { name: 'عطور العود الملكي',     wall: [0.15, 0.10, 0.07], floor: [0.25, 0.20, 0.15], frame: [0.62, 0.45, 0.15], sign: ['#1a120b', '#e0b252'] },
-  clothes:     { name: 'أزياء الأناقة',         wall: [0.96, 0.90, 0.92], floor: [0.75, 0.65, 0.55], frame: [0.10, 0.10, 0.12], sign: ['#8a1c5a', '#ffffff'] },
+  bakery:      { name: 'مخبز وحلوى عُمانية',   wall: [0.95, 0.85, 0.70], floor: [0.60, 0.45, 0.32], frame: [0.35, 0.2, 0.1],   sign: ['#7a3e12', '#ffe9b8'] },
+  perfume:     { name: 'مبخرة اللبان العماني',     wall: [0.15, 0.10, 0.07], floor: [0.25, 0.20, 0.15], frame: [0.62, 0.45, 0.15], sign: ['#1a120b', '#e0b252'] },
+  clothes:     { name: 'دشاديش وكمم الأصالة',         wall: [0.96, 0.90, 0.92], floor: [0.75, 0.65, 0.55], frame: [0.10, 0.10, 0.12], sign: ['#8a1c5a', '#ffffff'] },
   electronics: { name: 'إلكترونيات النخبة',     wall: [0.08, 0.10, 0.14], floor: [0.30, 0.32, 0.35], frame: [0.08, 0.08, 0.1],  sign: ['#10151f', '#35c2ff'] },
 };
 const TYPE_KEYS = Object.keys(SHOP_TYPES);

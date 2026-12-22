@@ -406,6 +406,7 @@ async function boot() {
     { name: 'واحة النخيل', x: OASIS.x - oasisRadius(Math.PI) - 6, z: OASIS.z }, // على الشاطئ لا وسط الماء
     { name: 'عراقيب التطعيس', x: camp.x, z: camp.z },
     { name: 'قمة جبل سراب', x: summit.x, z: summit.z },
+    ...(window.__fort ? [{ name: 'قلعة سراب', x: window.__fort.x, z: window.__fort.z + 52 }] : []),
     { name: 'وادي فدى', x: wadi.x, z: wadi.z },
   ];
   ui.initMap(world, city, world.net, places, villages.pads);

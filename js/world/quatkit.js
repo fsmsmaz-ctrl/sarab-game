@@ -27,7 +27,7 @@ function makeMaterials() {
     MI_RedBrick: pbr('brick', 0xf2cfa6), MI_RedBrick_Pale: pbr('brick', 0xf6e3c4), MI_InteriorWall: pbr('brick', 0x8a8478),
     MI_Trim: pbr('trim', 0xf8ecd4), MI_Trim_Dark: pbr('trim', 0x6e5a48), MI_Trim_Green: pbr('trim', 0x8a7a5a),
     MI_Trim_MetalConcrete: pbr('metal', 0xcfcac2), MI_Concrete: pbr('concrete', 0xf5ecda),
-    MI_Asphalt: new THREE.MeshStandardMaterial({ map: tex('asphalt_c.jpg', true), color: 0x8a8a8a, roughness: 0.95, metalness: 0 }),
+    MI_Asphalt: new THREE.MeshStandardMaterial({ map: tex('concrete_c.jpg', true), color: 0xd9c7a3, roughness: 0.95, metalness: 0 }), // أسطح رملية فاتحة بدل الأسود
     MI_Glass: new THREE.MeshStandardMaterial({ color: 0x0c141b, roughness: 0.07, metalness: 0.35 }),
     MI_FakeInterior: new THREE.MeshStandardMaterial({ color: 0x3a3229, roughness: 0.9, metalness: 0 }),
     MI_Ornaments: new THREE.MeshStandardMaterial({ color: 0x7d7d7a, roughness: 0.6, metalness: 0.5 }),

@@ -43,6 +43,18 @@ export function buildFort(cx, cz, urban, URBAN) {
   };
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) tower(cx + sx * hs, cz + sz * hs, 6.2, 17, 5.4, 18);
   tower(cx - 6, cz - 8, 12, 25, 10.2, LOW_DETAIL ? 20 : 30);        // البرج المركزي الكبير
+  // ---- علم سلطنة عُمان على البرج المركزي: أبيض فأحمر فأخضر وشريط أحمر عند الصاري
+  {
+    const cv = document.createElement('canvas'); cv.width = 192; cv.height = 96; const c2 = cv.getContext('2d');
+    c2.fillStyle = '#fff'; c2.fillRect(0, 0, 192, 32); c2.fillStyle = '#db161b'; c2.fillRect(0, 32, 192, 32); c2.fillStyle = '#008000'; c2.fillRect(0, 64, 192, 32);
+    c2.fillStyle = '#db161b'; c2.fillRect(0, 0, 64, 96); c2.fillStyle = '#fff'; c2.beginPath(); c2.arc(32, 22, 9, 0, 7); c2.fill(); // شعار مبسّط
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    const topY = y0 + 25 + 1.2, px = cx - 6, pz = cz - 8;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 12, 8).translate(px, topY + 6, pz), new THREE.MeshStandardMaterial({ color: 0xd8d2c0 }));
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(6, 3).translate(3.1, 0, 0), new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide }));
+    flag.position.set(px, topY + 10, pz); flag.userData.flag = true; group.add(pole, flag);
+    group.userData.flag = flag;
+  }
   // ---- مدخل البوابة: قنطرة مدببة خشبية داكنة على واجهة البرج المركزي ليست مطلوبة؛ نضع بابًا خشبيًا مزدوجًا عند البوابة
   const doorMat = new THREE.MeshStandardMaterial({ color: 0x4a2f1b, roughness: 0.8 });
   const door = new THREE.Mesh(noUv(new THREE.BoxGeometry(GATE - 0.4, 6.2, 0.35).translate(cx, y0 + 3.1, cz + hs - T - 0.1)), doorMat);
