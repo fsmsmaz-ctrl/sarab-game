@@ -347,7 +347,7 @@ export function buildCityMeshes(city, facadeMat) {
     }
     for (const m of extras.minarets) {
       const MB = m.base ?? BASE;
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.0, m.h, 16), white); // مئذنة أنحف shaft.position.set(m.x, MB + m.h / 2, m.z);
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.0, m.h, 16), white); shaft.position.set(m.x, MB + m.h / 2, m.z); // مئذنة أنحف
       const bal = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 2.2, 1.6, 16), white); bal.position.set(m.x, MB + m.h * 0.78, m.z);
       const top = new THREE.Mesh(new THREE.SphereGeometry(2.0, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), green); top.scale.y = 1.6; top.position.set(m.x, MB + m.h, m.z);
       const tf = new THREE.Mesh(new THREE.ConeGeometry(0.25, 2.4, 6), gold); tf.position.set(m.x, MB + m.h + 4.4, m.z);

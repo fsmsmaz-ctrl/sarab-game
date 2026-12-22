@@ -90,17 +90,18 @@ export async function applyKenneyDistrict(city, center, radius) {
   for (const b of city.buildings) {
     const t = b.tiers[0];
     if (b.twist || b.dome) continue;
-    if (b.base !== undefined && !b.lot) { b.replaced = true; b.kenneyKind = 'village'; village.push(b); continue; } // the outlying villages: a model on each footprint
+    if (b.base !== undefined && !b.lot) continue; // القرى: تبقى مبانيها الأصلية (بيوت كيني محذوفة بطلب المستخدم)
     if (!b.lot || b.base !== undefined) continue;
     const blk = near.find(k => t.x0 >= k.x0 - 0.5 && t.x1 <= k.x1 + 0.5 && t.z0 >= k.z0 - 0.5 && t.z1 <= k.z1 + 0.5);
     if (!blk) continue;
     b.replaced = true; b.kenneyKind = blk.kind; gone.push(b); lots.add(b.lot);
   }
   if (!gone.length && !village.length) return null;
-  const models = await loadModels([...new Set([...COMMERCIAL, ...TOWERS, ...HOUSES])]);
-  if (models.size < 20) return null; // the files did not load: keep the generated buildings
   // buildings assembled from the Quaternius modular pieces join the pool (if their files fail to load the Kenney ones are used alone)
   let quat = []; try { quat = await loadQuatKit(mulberry32(777)); } catch (e) { console.warn('quatkit', e); }
+  // نماذج كيني (التجارية والناطحات والبيوت) محذوفة بطلب المستخدم؛ تُحمَّل فقط إن فشلت حزمة المباني الأساسية
+  const models = quat.length ? new Map() : await loadModels([...new Set([...COMMERCIAL, ...HOUSES])]);
+  if (!quat.length && models.size < 20) return null; // الملفات لم تُحمَّل: تبقى المباني المولّدة
   for (const a of quat) models.set(a.name, a);
   const QLOW = quat.filter(a => a.low).map(a => a.name), QTALL = quat.filter(a => a.tall).map(a => a.name), isQ = n => models.get(n)?.pack === 'quat';
   const inLot = (x, z) => { for (const L of lots) if (x > L.x0 - 1 && x < L.x1 + 1 && z > L.z0 - 1 && z < L.z1 + 1) return true; return false; };
@@ -154,7 +155,7 @@ export async function applyKenneyDistrict(city, center, radius) {
     for (let ring = 0; ring < (house ? 1 : 3); ring++) {
       const pool = house ? HOUSES : ring === 0 ? COMMERCIAL : TALL;
       const sc = house ? 8.5 + R() * 2 : 8 + R() * 2.5 + ring * 0.6;
-      const D = Math.max(maxD(pool, sc) * (house ? 0.9 : 0.8), QLOW.length ? maxD(ring > 0 || tower ? [...QLOW, ...QTALL] : QLOW, 1.07) * 0.9 : 0);
+      const D = house ? 11.5 : Math.max(maxD(pool, sc) * 0.8, QLOW.length ? maxD(ring > 0 || tower ? [...QLOW, ...QTALL] : QLOW, 1.07) * 0.9 : 0);
       const off = ring === 0 ? streetOf.map(st => st ? 2.6 : 1.4) : [0.8, 0.8, 0.8, 0.8];
       const tintPick = () => TINTS[Math.floor(R() * TINTS.length)];
       const sides = [ // -z, +z first (full width), then -x, +x between them
@@ -164,10 +165,10 @@ export async function applyKenneyDistrict(city, center, radius) {
         const yaw = Math.atan2(s.n[0], s.n[1]);
         let cur = s.a0;
         for (let guard = 0; guard < 30 && cur < s.a1 - 4; guard++) {
-          const tallPick = !house && ring === 0 && R() < 0.1;
+          const tallPick = false; // الناطحات من كيني محذوفة
           const front = ring === 0 && !house && !tallPick && QLOW.length > 0; // واجهة الشارع: دورها الأرضي يُدخل
           const useQ = front || (!tallPick && QLOW.length && !house); // كل مباني المدينة من حزمة المباني الرملية؛ التجارية ذات الإطارات المستديرة محذوفة
-          const name = tallPick ? pick(TOWERS.slice(0, 5)) : useQ ? pick(ring > 0 || (tower && R() < 0.35) ? QTALL : QLOW) : pick(pool), m = models.get(name); if (!m) continue;
+          const name = tallPick ? pick(TOWERS.slice(0, 5)) : useQ ? pick(ring > 0 || (tower && R() < 0.35) ? QTALL : QLOW) : pick(pool), m = models.get(name) || (house ? { w: 1.15, d: 1.2 } : null); if (!m) continue; // البيوت: غرف مجوّفة بلا نموذج كيني
           const sc2 = tallPick ? 6.5 + R() * 1.5 : isQ(name) ? 0.96 + R() * 0.1 : sc, w = house ? Math.max(8.5, m.w * sc2) : m.w * sc2;
           if (cur + w > s.a1) { if (s.a1 - cur < 5.5) break; continue; }
           const along = cur + w / 2, d = house ? Math.max(9, Math.min(13, m.d * sc2)) : m.d * sc2, o = s.o + d / 2;
@@ -186,7 +187,7 @@ export async function applyKenneyDistrict(city, center, radius) {
       X0 += off[0] + D; X1 -= off[1] + D; Z0 += off[2] + D; Z1 -= off[3] + D;
       if (X1 - X0 < 10 || Z1 - Z0 < 10) break;
     }
-    if (tower && X1 - X0 > 12 && Z1 - Z0 > 12) { // a tower in the middle of the lot
+    if (false && tower && X1 - X0 > 12 && Z1 - Z0 > 12) { // برج وسط القطعة: ناطحات كيني محذوفة
       const name = pick(TOWERS), m = models.get(name);
       if (m) {
         const yaw = Math.floor(R() * 4) * Math.PI / 2, sc = Math.min(13 + R() * 3, (Math.min(X1 - X0, Z1 - Z0) - 1) / Math.max(m.w, m.d)), tint = pick(TINTS);
