@@ -20,7 +20,12 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== ASSETS && k !== CODE) await caches.delete(k);
+    // إصلاح لمرة واحدة: نسخ نيسان القديمة المحفوظة كانت نماذج شاص بديلة، فتُحذف من الذاكرة لتُجلب النماذج الحقيقية
+    const FIX = 'sarab-fix-nissan-2';
+    const done = await caches.has(FIX);
+    if (!done) { try { const ac = await caches.open(ASSETS); for (const r of await ac.keys()) if (/\/nissan-patrol(-vtc)?\.glb$/.test(r.url)) await ac.delete(r); } catch (_) { /* تجاهل */ } }
+    for (const k of await caches.keys()) if (k !== ASSETS && k !== CODE && k !== FIX) await caches.delete(k);
+    if (!done) await caches.open(FIX);
     await self.clients.claim();
   })());
 });
