@@ -114,6 +114,7 @@ export function generateCity() {
       const L = Math.hypot(ex - ax, ez - az), cnt = Math.floor(L / 32);
       for (let k = 0; k < cnt; k++) {
         const t = (k + 0.5) / cnt; const x = lerp(ax, ex, t) - nx * 0.7, z = lerp(az, ez, t) - nz * 0.7;
+        if (kind === 'fort' && Math.abs(x - cx) < 6) continue; // لا عمود أمام بوابة القلعة
         props.lamps.push({ x, z, rot: Math.atan2(nx, nz) });
         if (kind === 'hotel' || kind === 'downtown' || kind === 'landmark' || kind === 'park' || (kind === 'midtown' && k % 2 === 0)) {
           const t2 = (k + 1) / cnt; if (k < cnt - 1) props.palms.push({ x: lerp(ax, ex, t2) - nx * 1.4, z: lerp(az, ez, t2) - nz * 1.4, s: 0.85 + R() * 0.35 });
