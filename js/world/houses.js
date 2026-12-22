@@ -6,6 +6,7 @@ import { DOOR } from './kenneydoor.js';
 import { loadFurniture, placeFurniture } from './furniture.js';
 import { LOW_DETAIL } from '../controls.js';
 
+import { OMANI_WALLS } from './villas.js';
 const T = 0.25;                           // سماكة الجدار
 const DW = 1.3, DH = 2.45;                // فتحة الباب
 const SIGN_Y0 = 2.5, SIGN_Y1 = 2.86;      // لافتة المحل: أسفل شرفات الطابق الأعلى
@@ -521,7 +522,7 @@ export function buildHouses(list, statics) {
     const R = rng({ x0: h.z1, z0: h.x1 });
     h.kind = h.upper ? Math.floor(R() * SHOPS.length) : SHOPS.length + Math.floor(R() * HOMES);
     h.door = Math.floor(R() * DOORS.length);
-    if (h.res) h.tint = PAINT[Math.floor(R() * PAINT.length)];
+    if (h.res) h.tint = OMANI_WALLS[Math.floor(R() * OMANI_WALLS.length)]; // بيوت الأحياء بألوان عمانية
     const k = Math.floor(h.x0 / 240) + ',' + Math.floor(h.z0 / 240);
     if (!cells.has(k)) cells.set(k, []);
     cells.get(k).push(h);

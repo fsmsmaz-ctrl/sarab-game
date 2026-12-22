@@ -46,6 +46,7 @@ import { createViewCuller } from './world/viewculler.js';
 import { buildShops, updateShops } from './world/shops.js';
 import { buildGardens } from './world/garden.js';
 import { buildHouses, updateHouses } from './world/houses.js';
+import { buildVillas } from './world/villas.js';
 import { buildBackdrop, updateBackdrop } from './world/backdrop.js';
 import { planVillages, buildVillageMeshes } from './world/villages.js';
 import { planWadi, buildWadiMeshes } from './world/wadi.js';
@@ -205,7 +206,8 @@ async function boot() {
   for (const c of shops.colliders) statics.addBox(c.x0, c.z0, c.x1, c.z1, c.y1);
   const gardens = buildGardens(city, isTouch && Q < 3); scene.add(gardens.group); // حديقتا وسط المدينة
   for (const c of gardens.colliders) statics.addBox(c.x0, c.z0, c.x1, c.z1, c.y1);
-  const houses = buildHouses(city.houses || [], statics); scene.add(houses.group); // البيوت المجوّفة: تُبنى قرب اللاعب
+  const houses = buildHouses(city.houses || [], statics); scene.add(houses.group);
+  { const villas = buildVillas(houses.list.filter(h => h.res)); scene.add(villas.group); villas.lod(camera); setInterval(() => villas.lod(camera), 500); } // فيلات عمانية فوق البيوت السكنية // البيوت المجوّفة: تُبنى قرب اللاعب
   const brkItems = new Map(); // وصف الشيء القابل للكسر ← دوائر مصادمته
   for (const c of nature.colliders) {
     if (c.box) { statics.addBox(c.box.x0, c.box.z0, c.box.x1, c.box.z1, c.box.y1); continue; }
